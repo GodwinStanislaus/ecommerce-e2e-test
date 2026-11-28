@@ -7,12 +7,26 @@ export function uid(prefix = 'E2E'): string {
   return `${prefix}-${Date.now().toString(36).toUpperCase()}${worker}${counter}`;
 }
 
-/** yyyy-mm-dd in local time, offset by whole days. */
+/** Time zone of the books; the API and the UI both file "today" under this zone's calendar day. */
+const BUSINESS_TIME_ZONE = 'Asia/Kolkata';
+const businessDay = new Intl.DateTimeFormat('en-CA', {
+  timeZone: BUSINESS_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/** yyyy-mm-dd in the business time zone (IST), offset by whole days. */
 export function isoDate(offsetDays = 0): string {
-  const d = new Date();
-  d.setDate(d.getDate() + offsetDays);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  return businessDay.format(new Date(Date.now() + offsetDays * 86_400_000));
+}
+
+/**
+ * True while the IST calendar day is ahead of the UTC day (00:00-05:30 IST). Screens and endpoints that
+ * still use the UTC/browser date (not the business date) disagree with isoDate() then.
+ */
+export function istDayAheadOfUtc(): boolean {
+  return isoDate(0) !== new Date().toISOString().slice(0, 10);
 }
 
 /** Rounds to 2 decimals the way money is shown, avoiding float drift in expectations. */

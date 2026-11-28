@@ -46,6 +46,7 @@ export async function createPurchaseInvoice(
     ewayBillNumber: '',
     brokerName: '',
     supplierInvoiceNumber: ref,
+    supplierInvoiceDate: isoDate(),
     invoiceLevelDiscountMode: 'PERCENT',
     invoiceLevelDiscountPct: 0,
     invoiceLevelDiscountAmount: 0,

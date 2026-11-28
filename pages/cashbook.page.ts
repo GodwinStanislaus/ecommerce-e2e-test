@@ -214,6 +214,9 @@ function escapeRe(s: string): string {
 
 const num = parseMoney;
 
+/** Balances read as signed amounts: Dr positive, Cr negative (receipts raise, payments lower). */
 async function moneyIn(locator: Locator): Promise<number> {
-  return num(await locator.innerText());
+  const text = await locator.innerText();
+  const value = Math.abs(num(text));
+  return /\bCr\b/i.test(text) ? -value : value;
 }

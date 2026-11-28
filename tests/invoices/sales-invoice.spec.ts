@@ -1,5 +1,5 @@
 import { SalesInvoicePage } from '../../pages/sales-invoice.page';
-import { isoDate, parseMoney } from '../../support/data';
+import { isoDate, istDayAheadOfUtc, parseMoney } from '../../support/data';
 import { createSalesInvoice } from '../_arrange';
 import { expect, test } from '../../fixtures';
 
@@ -17,7 +17,8 @@ test.describe('Sales invoices', () => {
     await expect(sip.paymentFilter).toBeVisible();
     await expect(sip.deliveryFilter).toBeVisible();
     await expect(sip.receiptButton).toBeVisible();
-    for (const col of ['Invoice', 'Customer', 'Invoice Date', 'Total', 'Delivery', 'Amount Due', 'Payment', 'Status', 'Actions']) {
+    // Money columns carry the currency in the header ("Total (₹)"), not in each cell.
+    for (const col of ['Invoice', 'Customer', 'Invoice Date', 'Total (₹)', 'Delivery', 'Amount Due (₹)', 'Payment', 'Status', 'Actions']) {
       await expect(page.getByRole('columnheader', { name: col, exact: true })).toBeVisible();
     }
     await expect(sip.statusFilter.getByRole('option')).toHaveText([
@@ -34,7 +35,6 @@ test.describe('Sales invoices', () => {
     const row = sip.row(inv.invoiceNumber);
     await expect(row).toBeVisible();
     await expect(row).toContainText(inv.customer.name);
-    await expect(row.getByRole('cell').nth(4)).toHaveText(/₹/);
     expect(parseMoney(await row.getByRole('cell').nth(4).innerText())).toBe(inv.grandTotal);
     await expect(row).toContainText('Unpaid');
     await expect(row).toContainText('Pending');
@@ -60,6 +60,7 @@ test.describe('Sales invoices', () => {
   });
 
   test('date range filter includes today and excludes a future window', async ({ api }) => {
+    test.fail(istDayAheadOfUtc(), 'BUG (00:00-05:30 IST only): GET /sales-invoice/list filters dateFrom/dateTo by the UTC day, so an invoice raised today (IST) is excluded by dateFrom=today.');
     const inv = await createSalesInvoice(api);
     await sip.gotoList();
     await sip.searchFor(inv.invoiceNumber);

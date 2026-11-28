@@ -32,7 +32,8 @@ export class SalesInvoicePage extends AppPage {
     this.clearFilters = page.getByRole('button', { name: /Clear$/ });
     this.receiptButton = page.getByRole('button', { name: 'Receipt' });
     this.emptyState = page.getByText('No invoices found');
-    this.printButton = page.getByRole('button', { name: 'Print' });
+    // Anchored: the stored-PDF button "Print v2" also matches a plain 'Print' lookup. The name has a leading icon space.
+    this.printButton = page.getByRole('button', { name: /^\W*Print$/ });
     this.cancelButton = page.getByRole('button', { name: /Cancel$/ });
     this.confirmDialog = page.getByRole('dialog');
   }

@@ -32,7 +32,8 @@ test.describe('Purchase service catalog (served by the API)', () => {
 
     // Default service line: SAC and default GST come from the API, not the UI
     await expect(po.serviceSac.first()).toHaveValue(freight.sacCode);
-    await expect(po.serviceGstRate.first()).toHaveValue(String(freight.defaultGstRate));
+    // The select binds numbers with ngValue, so its value reads "1: 5"; assert the chosen option instead.
+    await expect(po.serviceGstRate.first().locator('option:checked')).toHaveText(`${freight.defaultGstRate}%`);
     // The GST rate choices are the API's slabs
     const options = await po.serviceGstRate.first().locator('option').allTextContents();
     expect(options.map((o) => Number(o.replace(/[^0-9.]/g, '')))).toEqual(expect.arrayContaining(catalog.gstOptions));

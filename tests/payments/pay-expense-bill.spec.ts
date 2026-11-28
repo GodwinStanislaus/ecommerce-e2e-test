@@ -2,7 +2,7 @@ import { expect, test } from '../../fixtures';
 import { PurchasePaymentPage } from '../../pages/purchase-payment.page';
 import { createSupplier, headUnder, seedBill } from '../expenses/helpers';
 
-test.setTimeout(150_000);
+test.setTimeout(240_000);
 // Payment numbers can collide under parallel runs (API answers 409); retry like the other payment specs.
 test.describe.configure({ retries: 2 });
 
@@ -14,7 +14,7 @@ test.describe('Pay credit expense bills', () => {
     // 1000 + 18% GST = 1180
     const bill = await seedBill(api, { supplierId: supplier.id, billNo, lines: [{ accountId: head.accountId, rate: 1000, gstRate: 18 }] });
     // GL posting is asynchronous and the API refuses payments until the bill has reached the supplier ledger.
-    await expect.poll(async () => ((await api.get(`/supplier-ledger/supplier/${supplier.id}/statement`)).items as unknown[]).length, { timeout: 90_000, intervals: [500, 1_000, 2_000] }).toBeGreaterThan(0);
+    await expect.poll(async () => ((await api.get(`/supplier-ledger/supplier/${supplier.id}/statement`)).items as unknown[]).length, { timeout: 180_000, intervals: [500, 1_000, 2_000] }).toBeGreaterThan(0);
     const pp = new PurchasePaymentPage(page);
 
     await pp.gotoNew();

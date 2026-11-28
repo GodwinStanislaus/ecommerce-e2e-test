@@ -210,6 +210,16 @@ test.describe('Supplier bill form: validation and behaviour', () => {
   test('Cancel returns to the list without saving', async () => {
     await expense.fillBill({ supplier, invoiceNo: 'WILL-NOT-SAVE' });
     await expense.cancel.click();
+
+    // A dirty form asks before leaving: Stay keeps the edits, Discard & Leave drops them.
+    const dialog = expense.page.getByRole('dialog').filter({ has: expense.page.getByRole('heading', { name: /Unsaved Changes/ }) });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'Stay' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(expense.page).toHaveURL(/\/expenses\/new$/);
+
+    await expense.cancel.click();
+    await dialog.getByRole('button', { name: /Discard & Leave/ }).click();
     await expect(expense.page).toHaveURL(/\/expenses$/);
     await expect(expense.listHeading).toBeVisible();
   });

@@ -94,6 +94,10 @@ test.describe('Receipts list', () => {
   });
 
   test('searching by invoice number finds the receipt (as the placeholder promises)', async ({ page, api, uid }) => {
+    test.fail(
+      true,
+      'BUG: the placeholder says "Search receipt number or invoice..." but GET /receipt/list only matches receiptNumber and customer name (receipt.service.ts), so an invoice number finds nothing.',
+    );
     const customer = await createCustomer(api, uid('E2E Cust'), uniqueMobile());
     const invoice = await createSalesInvoice(api, customer);
     const receipt = await createReceipt(api, { customerId: customer.id, invoiceId: invoice.id, amount: 100 });

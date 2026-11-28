@@ -8,6 +8,10 @@ import { AppPage } from '../../pages/app.page';
  */
 test.describe('Business profile: freight SAC code', () => {
   test('is editable, validated, saved to the profile and shown on the view', async ({ page, api }) => {
+    test.fail(
+      true,
+      'BUG: the business profile form cannot save this profile. Its mobile is stored as "+91 9445678901" but the form only accepts 10 digits (Update does nothing), and once that is fixed it sends logoUrl "" which the API rejects with 400 "logoUrl must be a URL address".',
+    );
     const profile = await api.get('/business-profile/active');
     const original: string | null = profile.freightSacCode ?? null;
     // Only run where the effective SAC stays 996511 throughout (null or already 996511)

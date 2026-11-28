@@ -72,8 +72,9 @@ export class SalesOrderPage extends AppPage {
 
   async addProduct(name: string, quantity: number): Promise<void> {
     const lineCount = await this.quantityInput.count();
-    await this.productSearch.fill(name);
-    await this.page.getByRole('button', { name: 'Search', exact: true }).click();
+    // Typing already searches (debounced). Clicking Search as well fires a second request whose
+    // result re-renders the list under the click, so wait for the typed search and pick from it.
+    await this.afterResponse('GET', /\/product\/list\?.*search=/, () => this.productSearch.fill(name));
     await this.page.locator('.list-group-item', { hasText: name }).first().click();
     await expect(this.quantityInput).toHaveCount(lineCount + 1);
     await this.quantityInput.last().fill(String(quantity));

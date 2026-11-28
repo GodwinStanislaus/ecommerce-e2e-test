@@ -75,6 +75,7 @@ export async function createPurchaseInvoice(api: ApiClient, supplierBillNo: stri
     orderDate: isoDate(0),
     expectedDeliveryDate: isoDate(7),
     supplierInvoiceNumber: supplierBillNo,
+    supplierInvoiceDate: isoDate(0),
     invoiceLevelDiscountMode: 'PERCENT',
     invoiceLevelDiscountPct: 0,
     invoiceLevelDiscountAmount: 0,

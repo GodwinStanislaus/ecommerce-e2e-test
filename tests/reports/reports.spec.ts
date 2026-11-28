@@ -1,7 +1,7 @@
 import { statSync } from 'node:fs';
 
 import { ReportPage } from '../../pages/report.page';
-import { isoDate, parseMoney } from '../../support/data';
+import { isoDate, istDayAheadOfUtc, parseMoney } from '../../support/data';
 import { createSalesInvoice } from '../_arrange';
 import { expect, test } from '../../fixtures';
 
@@ -41,6 +41,7 @@ test.describe('Date Wise Sales report', () => {
   });
 
   test('toolbar: back, date range, customer, Generate; Excel and Print are hidden until data is loaded', async () => {
+    test.fail(istDayAheadOfUtc(), 'BUG (00:00-05:30 IST only): the report defaults To Date from the browser/UTC day instead of the IST business date.');
     await expect(rp.back).toBeVisible();
     await expect(rp.label('From Date')).toBeVisible();
     await expect(rp.label('To Date')).toBeVisible();
@@ -142,10 +143,6 @@ test.describe('Customer Balance report', () => {
   });
 
   test('has a client-side quick filter above the table', async () => {
-    test.fail(
-      true,
-      'UI BUG: customer-balance.component.ts has no <app-table-quick-filter>, which copilot-instructions.md makes mandatory for every report table.',
-    );
     await rp.afterResponse('GET', '/reports/customer-balance', () => rp.generate.click());
     await expect(rp.quickFilter).toBeVisible({ timeout: 3000 });
   });
@@ -217,6 +214,7 @@ test.describe('Sales History by Customer report', () => {
 
 test.describe('Credit Note report', () => {
   test('lists a credit note raised today with its customer, product and amount', async ({ page, api, uid }) => {
+    test.fail(istDayAheadOfUtc(), 'BUG (00:00-05:30 IST only): the report defaults To Date from the browser/UTC day, so a note dated today (IST) is outside the range.');
     const rp = new ReportPage(page);
     const inv = await createSalesInvoice(api, 3);
     const detail = await api.get(`/sales-invoice/${inv.id}/for-note`);

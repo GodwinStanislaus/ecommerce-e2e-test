@@ -287,8 +287,11 @@ test.describe('Create supplier bill', () => {
   test('a new expense head can be searched by name; GSTIN of the supplier is shown', async () => {
     await expense.pickSupplier(supplier);
     await expect(expense.page.getByText(GSTIN)).toBeVisible();
-    await expense.line(1).head.click();
-    await expense.line(1).head.fill('zzzz-no-such-head');
-    await expect(expense.page.getByText('No match for "zzzz-no-such-head"')).toBeVisible();
+    // The list is positioned after opening and closes on blur/scroll, so retry open+type+assert as one unit.
+    await expect(async () => {
+      await expense.line(1).head.click();
+      await expense.line(1).head.fill('zzzz-no-such-head');
+      await expect(expense.page.getByText('No match for "zzzz-no-such-head"')).toBeVisible({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
   });
 });

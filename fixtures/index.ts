@@ -46,6 +46,30 @@ export const test = base.extend<Fixtures, WorkerFixtures>({
         sessionStorage.setItem('user', value);
       }
     }, user);
+
+    // On load the app confirms a restored session with POST /auth/refresh, and the API rotates the
+    // refresh token (single use). Every test context starts from the same saved cookies, so the first
+    // refresh would invalidate all the others and send them to /login. The access token is still valid
+    // (1 h), so answer the check from the saved user and leave the cookies alone. Real sign-in is
+    // covered by the setup project and auth/*.spec.ts.
+    const cors = {
+      'access-control-allow-origin': new URL(env.baseUrl).origin,
+      'access-control-allow-credentials': 'true',
+      'access-control-allow-headers': 'content-type, authorization',
+      'access-control-allow-methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+    };
+    await context.route(
+      (url) => url.pathname.endsWith('/auth/refresh'),
+      (route) =>
+        route.request().method() === 'OPTIONS'
+          ? route.fulfill({ status: 204, headers: cors })
+          : route.fulfill({
+              status: 200,
+              headers: cors,
+              contentType: 'application/json',
+              body: JSON.stringify({ user: JSON.parse(user) }),
+            }),
+    );
     await use(context);
   },
 

@@ -34,6 +34,8 @@ async function createDraft(
   return api.post('/purchase-orders', {
     supplierId: data.supplier.id,
     orderDate: isoDate(),
+    // The API requires the supplier bill date with the number to confirm; the UI disables Confirm without either.
+    supplierInvoiceDate: isoDate(),
     orderItems: [
       {
         productId: data.product.id,
@@ -129,19 +131,14 @@ test.describe('Purchase orders', () => {
     await expect(row.getByRole('link', { name: /^$/ }).filter({ has: po.page.locator('.bi-pencil') })).toHaveCount(0);
   });
 
-  test('confirm without a supplier invoice number is rejected and the order stays draft', async ({ api }) => {
+  test('confirm without a supplier invoice number is blocked in the UI and the order stays draft', async ({ api }) => {
     const draft = await createDraft(api, data);
     await po.gotoView(draft.id);
 
-    await po.confirmButton.click();
-    const response = await po.afterResponse('POST', /\/purchase-orders\/[^/]+\/confirm/, () =>
-      po.confirmDialog.getByRole('button', { name: 'Confirm Order' }).click(),
-    );
-    expect(response.status()).toBe(400);
-
-    await expect(po.actionError).toContainText('Supplier Invoice Number is required');
+    // The UI rule: Confirm is disabled until both the supplier bill number and date are set.
+    await expect(po.confirmButton).toBeDisabled();
+    await expect(po.confirmButton).toHaveAttribute('title', 'Edit the PO and add the supplier invoice number and date');
     await expect(po.statusBadge).toHaveText('Draft');
-    await expect(po.confirmButton).toBeEnabled();
     expect((await api.get(`/purchase-orders/${draft.id}`)).status).toBe('Draft');
   });
 

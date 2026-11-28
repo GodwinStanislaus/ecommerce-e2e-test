@@ -35,7 +35,7 @@ export class CreditDebitNotePage extends AppPage {
 
     this.invoiceSearch = page.getByRole('textbox', { name: 'Invoice # or customer name…' });
     this.reason = page.locator('main select').first();
-    this.description = page.getByRole('textbox', { name: 'Provide details about this note…' });
+    this.description = page.getByRole('textbox', { name: /^Description/ });
     this.createNote = page.getByRole('button', { name: 'Create Note' });
     this.cancelForm = page.getByRole('button', { name: 'Cancel', exact: true });
 
