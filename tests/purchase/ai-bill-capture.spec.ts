@@ -2,6 +2,7 @@ import { test, expect } from '../../fixtures';
 import { PurchaseOrderPage } from '../../pages/purchase-order.page';
 import type { ApiClient } from '../../support/api-client';
 import { isoDate, isTamilNadu } from '../../support/data';
+import { env } from '../../support/env';
 
 interface Supplier {
   id: string;
@@ -48,6 +49,12 @@ test.describe('AI purchase bill capture UI', () => {
   let data: { supplier: Supplier; product: Product };
 
   test.beforeEach(async ({ page, api }) => {
+    // Bills are "extracted" from a %MOCK_JSON: marker in the PDF, which only the API's mock provider reads.
+    // With a real provider the extraction fails (and may cost tokens), so run only when opted in.
+    test.skip(
+      !env.billCaptureMock,
+      'needs the API on BILL_CAPTURE_PROVIDER=mock; set E2E_BILL_CAPTURE_MOCK=1 to run',
+    );
     po = new PurchaseOrderPage(page);
     data = await masterData(api);
   });
