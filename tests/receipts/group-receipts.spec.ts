@@ -33,7 +33,6 @@ test.describe('Group Receipts', () => {
     await app.goto('/group-receipts/trip/new');
     await expect(page).toHaveURL(/\/group-receipts\/trip\/new$/);
   });
-
   async function pickGroupCustomer(page: import('@playwright/test').Page, customerName: string) {
     const search = page.locator('#customerSearch');
     await search.fill(customerName);
