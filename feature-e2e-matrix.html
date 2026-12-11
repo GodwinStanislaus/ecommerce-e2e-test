@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ecommerce-bolt vs ecommerce-bolt-e2e — Feature &amp; E2E Coverage Matrix</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --purple-bg: #f3e8ff;
+      --purple-text: #6b21a8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .page {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    header {
+      margin-bottom: 1.25rem;
+    }
+
+    header h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.925rem;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .controls {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 280px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .status-select {
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .reset-btn {
+      padding: 0.5rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .module-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 0.3rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: 72vh;
+      container-type: inline-size;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.875rem;
+    }
+
+    thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background: var(--surface-alt);
+    }
+
+    th, td {
+      padding: 0.75rem 0.9rem;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .module-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-covered { background: var(--green-bg); color: var(--green-text); }
+    .badge-partial { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-bug { background: var(--purple-bg); color: var(--purple-text); }
+    .badge-uncovered { background: var(--red-bg); color: var(--red-text); }
+
+    .route-code {
+      display: inline-block;
+      margin-top: 0.25rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      background: var(--surface-alt);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    .spec-file {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 600;
+      word-break: break-all;
+    }
+
+    .test-list {
+      margin: 0.35rem 0 0;
+      padding-left: 1.1rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .test-list li {
+      margin-bottom: 0.2rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .result-count {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    @container (width < 720px) {
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+      thead {
+        display: none;
+      }
+      tr {
+        margin-bottom: 0.85rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 0.5rem;
+      }
+      td {
+        border-bottom: none;
+        padding: 0.35rem 0.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>ecommerce-bolt Feature &amp; E2E Coverage Matrix</h1>
+      <p>Comparison of implemented Angular modules/features (<code>ecommerce-bolt/src/app</code>) against Playwright E2E specs (<code>ecommerce-bolt-e2e/tests</code>).</p>
+    </header>
+
+    <section class="summary-grid" aria-label="Coverage summary">
+      <div class="stat-card">
+        <div class="stat-label">Total Features</div>
+        <div class="stat-value" id="stat-total">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Covered</div>
+        <div class="stat-value" id="stat-covered" style="color: var(--green-text)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Partial</div>
+        <div class="stat-value" id="stat-partial" style="color: var(--amber-text)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Known Bug (test.fail)</div>
+        <div class="stat-value" id="stat-bug" style="color: var(--purple-text)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Not Covered</div>
+        <div class="stat-value" id="stat-uncovered" style="color: var(--red-text)">0</div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Filters">
+      <div class="control-row">
+        <input
+          type="search"
+          id="searchInput"
+          class="search-input"
+          placeholder="Search feature, route, component, spec file, or test name..."
+          aria-label="Search features and tests"
+        />
+        <select id="statusFilter" class="status-select" aria-label="Filter by coverage status">
+          <option value="all">All Statuses</option>
+          <option value="covered">Covered</option>
+          <option value="partial">Partial</option>
+          <option value="bug">Known Bug (test.fail)</option>
+          <option value="uncovered">Not Covered</option>
+        </select>
+        <button type="button" id="resetBtn" class="reset-btn">Reset Filters</button>
+        <span class="result-count" id="resultCount"></span>
+      </div>
+      <div class="module-pills" id="modulePills" role="group" aria-label="Filter by module"></div>
+    </section>
+
+    <div tabindex="0" role="region" aria-label="Feature and E2E coverage matrix" class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>App Feature &amp; Route</th>
+            <th>Status</th>
+            <th>E2E Spec &amp; Implemented Tests</th>
+            <th>Comparison / Gap Notes</th>
+          </tr>
+        </thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" hidden>No features match the current filters.</div>
+    </div>
+  </div>
+
+  <script>
+    const MATRIX_DATA = [
+      // ================= SALES ORDER =================
+      {
+        module: "Sales Order",
+        feature: "List, Filter & View Sales Orders",
+        route: "/sales-orders, /sales-orders/:id (SalesOrderListComponent, SalesOrderViewComponent)",
+        status: "covered",
+        spec: "tests/sales/sales-order.spec.ts",
+        tests: [
+          "creates a draft order through the UI and lists it as PENDING",
+          "confirms a pending order from its detail page"
+        ],
+        notes: "List and detail view verified for PENDING, CONFIRMED, CANCELLED, and BLOCKED states."
+      },
+      {
+        module: "Sales Order",
+        feature: "Create Sales Order & Form Validation",
+        route: "/sales-orders/new (SalesOrderFormComponent, OrderLineItemComponent)",
+        status: "covered",
+        spec: "tests/sales/sales-order.spec.ts",
+        tests: [
+          "saving with no customer asks for one and creates nothing",
+          "saving a customer with no products asks for a product",
+          "a zero quantity is rejected"
+        ],
+        notes: "Customer, product, and quantity validation covered."
+      },
+      {
+        module: "Sales Order",
+        feature: "Confirm Order (SO -> Sales Invoice) & State Guards",
+        route: "/sales-orders/:id (confirmOrder(), F12 shortcut)",
+        status: "covered",
+        spec: "tests/sales/sales-order.spec.ts",
+        tests: [
+          "confirms a pending order from its detail page",
+          "declining the confirm dialog keeps the order PENDING",
+          "an already confirmed order has no confirm button and the API rejects a second confirm",
+          "a cancelled order has no confirm button and cannot be confirmed",
+          "a blocked order cannot be confirmed from the UI or the API"
+        ],
+        notes: "Full state-machine guardrails tested."
+      },
+      {
+        module: "Sales Order",
+        feature: "Sales Freight GST Calculation & Read-only Rate",
+        route: "/sales-orders/new (FreightComponent, manual-freight.util.ts)",
+        status: "covered",
+        spec: "tests/sales/freight-gst.spec.ts",
+        tests: [
+          "manual freight is taxed at the product GST rate with equal halves, not at the rate sent",
+          "the invoice keeps order and invoice freight equal, a whole-rupee total and the SAC the API serves",
+          "manual freight GST % on the order form is read-only and follows the product GST rate"
+        ],
+        notes: "Verifies freight GST rate, CGST/SGST split, SAC, and rounding."
+      },
+      {
+        module: "Sales Order",
+        feature: "Edit Order, Pro-forma Quote, Promote, Fulfill Backorder, Block/Unblock & Cancel",
+        route: "/sales-orders/:id/edit (printQuote, promoteToOrder, fulfillBackorder, blockOrder, cancelOrder)",
+        status: "uncovered",
+        spec: "—",
+        tests: [],
+        notes: "App implements edit, pro-forma print/promote, backorder fulfillment, block/unblock, cancel modal, and customer history offcanvases; no UI E2E tests for these actions yet."
+      },
+
+      // ================= SALES INVOICE =================
+      {
+        module: "Sales Invoice",
+        feature: "List, Search, Payment/Date Filters & Clear Filters",
+        route: "/invoices (SalesInvoiceListComponent)",
+        status: "bug",
+        spec: "tests/invoices/sales-invoice.spec.ts",
+        tests: [
+          "list shows the toolbar filters and table columns",
+          "a new invoice is listed with its customer, total and unpaid state",
+          "searching for a number that does not exist shows the empty state",
+          "payment filter separates unpaid invoices from paid ones",
+          "date range filter includes today and excludes a future window (conditional test.fail on IST/UTC)",
+          "Clear resets the payment and date filters",
+          "Clear also empties the search box [test.fail: clearFilters() never resets searchControl]"
+        ],
+        notes: "Known UI bug documented via test.fail: Clear button does not clear searchControl."
+      },
+      {
+        module: "Sales Invoice",
+        feature: "View Invoice, Browser Print & Cancel Unpaid Invoice",
+        route: "/invoices/:id (SalesInvoiceViewComponent)",
+        status: "covered",
+        spec: "tests/invoices/sales-invoice.spec.ts",
+        tests: [
+          "opens the invoice view from the row and shows lines and totals",
+          "Print on the view screen calls the browser print dialog",
+          "cancelling an unpaid invoice asks for confirmation and persists the cancellation",
+          "keeping the invoice when the cancel dialog is dismissed"
+        ],
+        notes: "Covers view, print dialog trigger, and cancel confirmation."
+      },
+      {
+        module: "Sales Invoice",
+        feature: "Stored Invoice PDF (Print v2) & Missing PDF Banner",
+        route: "/invoices, /invoices/:id (InvoicePdfButtonComponent, MissingPdfBannerComponent)",
+        status: "covered",
+        spec: "tests/invoices/stored-invoice-pdf.spec.ts",
+        tests: [
+          "opens the stored PDF of an issued invoice in a new tab (conditional skip if no-bucket/not-ready)",
+          "is offered next to the regular Print button",
+          "invoice list warns how many issued invoices have no stored PDF",
+          "choosing an invoice in the banner opens its view"
+        ],
+        notes: "Covers stored PDF button and missing-PDF banner navigation."
+      },
+      {
+        module: "Sales Invoice",
+        feature: "Invoice Signature Display & e-Invoice Status Badge",
+        route: "/invoices/:id (InvoiceSignatureComponent, InvoiceDocumentBadgeComponent)",
+        status: "partial",
+        spec: "tests/users/signature.spec.ts",
+        tests: [],
+        notes: "Staff signature upload is tested in users/signature.spec.ts, but signature rendering on invoice view and e-Invoice ACT/CNL badge are not directly asserted."
+      },
+
+      // ================= RECEIPT =================
+      {
+        module: "Receipt",
+        feature: "Record Customer Receipt (Cash, UPI, Multi-Invoice, Pre-filled, Advance)",
+        route: "/receipt/new (ReceiptCreateComponent, ReceiptAdvanceModalComponent)",
+        status: "covered",
+        spec: "tests/receipts/create.spec.ts",
+        tests: [
+          "cash receipt settles part of an invoice",
+          "UPI receipt records reference and bank and clears the invoice",
+          "one receipt is allocated across several selected invoices",
+          "opened from an invoice link, the invoice is selected and the amount pre-filled",
+          "paying more than the invoice asks to confirm the advance",
+          "cancelling the advance confirmation records nothing"
+        ],
+        notes: "Core receipt creation and advance confirmation flows are well covered."
+      },
+      {
+        module: "Receipt",
+        feature: "Receipt Form Validation",
+        route: "/receipt/new (ReceiptCreateComponent)",
+        status: "covered",
+        spec: "tests/receipts/create.spec.ts",
+        tests: [
+          "submitting an empty form stays enabled and shows an error summary plus inline errors",
+          "a non-cash method requires a reference",
+          "a zero amount is rejected"
+        ],
+        notes: "Validates required fields, reference for non-cash, and positive amount."
+      },
+      {
+        module: "Receipt",
+        feature: "Receipts List & Search",
+        route: "/receipt (ReceiptListComponent)",
+        status: "bug",
+        spec: "tests/receipts/list.spec.ts",
+        tests: [
+          "loads with search and the create actions",
+          "shows a recorded receipt with customer, method, reference, amount and status",
+          "search by receipt number narrows the list; no match shows the empty state",
+          "the Receipt button opens the create screen",
+          "the view action opens the receipt detail",
+          "the row shows the settled invoice number and what is still due [test.fail: API omits invoiceNumber & amountDue]",
+          "searching by invoice number finds the receipt [test.fail]"
+        ],
+        notes: "Known API/UI gap: GET /receipt/list omits invoiceNumber & amountDue."
+      },
+      {
+        module: "Receipt",
+        feature: "View Receipt Detail",
+        route: "/receipt/:id/view (ReceiptViewComponent)",
+        status: "covered",
+        spec: "tests/receipts/view.spec.ts",
+        tests: [
+          "shows header, customer, method and the invoice allocation",
+          "an unknown receipt id does not render a receipt"
+        ],
+        notes: "Covers valid and invalid receipt IDs."
+      },
+      {
+        module: "Receipt",
+        feature: "FIFO Override Modal, Customer Bank Offcanvas & Cancel Receipt Modal",
+        route: "/receipt/new, /receipt/:id/view (ReceiptFifoOverrideModalComponent, CustomerBankOffcanvasComponent, ReceiptCancelModalComponent)",
+        status: "uncovered",
+        spec: "—",
+        tests: [],
+        notes: "FIFO override, customer bank offcanvas, and receipt cancellation modal have no dedicated E2E tests."
+      },
+
+      // ================= GROUP RECEIPTS =================
+      {
+        module: "Group Receipts",
+        feature: "Group Receipts List & Navigation to Create / Trip Receipt Forms",
+        route: "/group-receipts, /group-receipts/create, /group-receipts/trip/new (GroupReceiptListComponent)",
+        status: "partial",
+        spec: "tests/receipts/group-receipts.spec.ts",
+        tests: [
+          "loads list with type and status filters",
+          "navigates to create group receipt and trip receipt forms"
+        ],
+        notes: "Smoke/navigation only; creating, viewing detail, and cancelling group/trip receipts are not tested end-to-end."
+      },
+
+      // ================= PURCHASE ORDER =================
+      {
+        module: "Purchase Order",
+        feature: "List, Create Draft, Confirm (PO -> Purchase Invoice), Cancel & State Guards",
+        route: "/purchase-orders, /purchase-orders/new, /purchase-orders/:id (PurchaseOrderListComponent, Form, View)",
+        status: "covered",
+        spec: "tests/purchase/purchase-order.spec.ts",
+        tests: [
+          "creates a draft through the form and lists it under Draft",
+          "confirms a draft: status, persistence and controls follow the UI rules",
+          "confirm without a supplier invoice number is blocked in the UI and the order stays draft",
+          "a confirmed order cannot be confirmed again or edited",
+          "a cancelled order has no confirm control and the API refuses to confirm it",
+          "cancelling a draft from the view needs a reason of 5+ characters"
+        ],
+        notes: "Comprehensive lifecycle coverage for Draft, Confirmed, and Cancelled POs."
+      },
+      {
+        module: "Purchase Order",
+        feature: "Purchase Order Form Validation",
+        route: "/purchase-orders/new (PurchaseOrderFormComponent)",
+        status: "covered",
+        spec: "tests/purchase/purchase-order.spec.ts",
+        tests: [
+          "empty submit shows a summary and creates nothing",
+          "rejects malformed transport, e-way bill and supplier invoice values",
+          "an e-way bill needs a vehicle number or transporter",
+          "due date cannot be before the PO date",
+          "PO date cannot be in the future",
+          "quantity must be positive"
+        ],
+        notes: "Validates dates, transport/EWB rules, supplier invoice format, and quantities."
+      },
+      {
+        module: "Purchase Order",
+        feature: "Service Catalog (Freight & Insurance Lines)",
+        route: "/purchase-orders/new",
+        status: "covered",
+        spec: "tests/purchase/service-catalog.spec.ts",
+        tests: [
+          "API serves freight and insurance service lines with SAC and GST rules",
+          "a new purchase order starts with the Freight service line from the API catalog"
+        ],
+        notes: "Verifies service catalog defaults on new PO."
+      },
+      {
+        module: "Purchase Order",
+        feature: "AI Bill Capture Queue (PDF Scan & Mapping)",
+        route: "/purchase-orders/bill-captures (PurchaseBillCaptureQueueComponent)",
+        status: "partial",
+        spec: "tests/purchase/ai-bill-capture.spec.ts",
+        tests: [
+          "scans a bill needing mapping, maps supplier and product in Bills to Map, and displays AI review details and confirm warning checkboxes (conditional skip if !env.billCaptureMock)"
+        ],
+        notes: "Runs only when billCaptureMock is enabled; discard capture & status filter edges not separately tested."
+      },
+      {
+        module: "Purchase Order",
+        feature: "Edit Draft PO & Status History",
+        route: "/purchase-orders/:id/edit, /purchase-orders/:id (PurchaseOrderStatusHistoryComponent)",
+        status: "uncovered",
+        spec: "—",
+        tests: [],
+        notes: "Editing an existing draft PO and inspecting status history component are not directly tested."
+      },
+
+      // ================= PURCHASE INVOICE =================
+      {
+        module: "Purchase Invoice",
+        feature: "List, Payment-Status Tabs, Search, View & Pay Link",
+        route: "/purchase-invoices, /purchase-invoices/:id (PurchaseInvoiceListComponent, PurchaseInvoiceViewComponent)",
+        status: "covered",
+        spec: "tests/invoices/purchase-invoice.spec.ts",
+        tests: [
+          "list shows the payment-status tabs and table columns",
+          "an arranged invoice is found by supplier bill number with supplier, amount and unpaid status",
+          "status tabs filter by payment status",
+          "searching for an unknown bill number lists nothing",
+          "opens the view from the list and shows lines, GST split and net payable",
+          "Record Payment opens the payment screen for that invoice"
+        ],
+        notes: "Covers list, tabs, search, view, and Record Payment navigation."
+      },
+      {
+        module: "Purchase Invoice",
+        feature: "Edit / Correct Purchase Invoice & Revision History",
+        route: "/purchase-invoices/:id/edit (PurchaseInvoiceFormComponent, PurchaseInvoiceRevisionsComponent)",
+        status: "uncovered",
+        spec: "—",
+        tests: [],
+        notes: "App has edit/correction form and revision panel/history, but no E2E spec covers editing or revisions."
+      },
+
+      // ================= PURCHASE PAYMENT =================
+      {
+        module: "Purchase Payment",
+        feature: "Record Supplier Payment (Cash, Bank Transfer, Multi-Invoice, Pre-filled)",
+        route: "/purchase-payments/new, /purchase-invoices/:id/pay (PurchasePaymentCreateComponent)",
+        status: "covered",
+        spec: "tests/payments/create.spec.ts, tests/payments/pay-expense-bill.spec.ts",
+        tests: [
+          "cash payment settles part of an invoice",
+          "bank transfer clears the invoice and records bank and reference",
+          "a payment larger than one invoice is allocated across selected invoices",
+          "opened from an invoice, the amount is pre-filled and paying clears it",
+          "a supplier with nothing outstanding shows an empty state",
+          "part payment leaves the bill part paid, the rest clears it (pay-expense-bill.spec.ts)"
+        ],
+        notes: "Covers supplier invoices and credit expense bills."
+      },
+      {
+        module: "Purchase Payment",
+        feature: "Purchase Payment Form Validation",
+        route: "/purchase-payments/new (PurchasePaymentCreateComponent)",
+        status: "covered",
+        spec: "tests/payments/create.spec.ts",
+        tests: [
+          "non-cash methods flag the missing reference and bank inline",
+          "submitting an incomplete form shows the errors instead of a disabled button",
+          "no payment is created when the form is incomplete"
+        ],
+        notes: "Validates inline errors for incomplete and non-cash payments."
+      },
+      {
+        module: "Purchase Payment",
+        feature: "List & View Purchase Payments",
+        route: "/purchase-payments, /purchase-payments/:id/view (PurchasePaymentListComponent, ViewComponent)",
+        status: "covered",
+        spec: "tests/payments/list.spec.ts, tests/payments/view.spec.ts",
+        tests: [
+          "loads the list with search and the Record Payment action",
+          "shows a recorded payment with supplier, invoice, method, reference and amount",
+          "search narrows the list and shows an empty state when nothing matches",
+          "shows header, supplier, method, bank and allocations of a bank payment",
+          "a cash payment has no bank card; unknown id shows an error"
+        ],
+        notes: "List, search, and detail view well covered."
+      },
+      {
+        module: "Purchase Payment",
+        feature: "Cancel Purchase Payment Modal",
+        route: "/purchase-payments/:id/view (PurchasePaymentCancelModalComponent)",
+        status: "uncovered",
+        spec: "—",
+        tests: [],
+        notes: "Cancelling a purchase payment is implemented in the app but has no E2E test."
+      },
+
+      // ================= EXPENSES =================
+      {
+        module: "Expenses",
+        feature: "Create Supplier / Expense Bill (Pay Later, Cash, Bank, Multi-Rate GST, Round-Off)",
+        route: "/expenses/new (ExpenseFormComponent)",
+        status: "covered",
+        spec: "tests/expenses/create.spec.ts",
+        tests: [
+          "new-bill form opens with sensible defaults",
+          "pay-later bill with 18% GST: totals preview matches what is saved",
+          "cash bill is paid from a cash account and shows as Paid",
+          "bank bill lists bank accounts only and records the chosen one",
+          "switching Cash to Bank clears a paid-from that no longer fits",
+          "multi-line bill with several GST rates, a no-credit line and per-rate totals",
+          "0% GST bill, printed GST/total round-off, service period, Save & add another"
+        ],
+        notes: "Extensive coverage of expense bill creation and tax/round-off rules."
+      },
+      {
+        module: "Expenses",
+        feature: "Expenses List, Filters, Summary Panel & Read-only View",
+        route: "/expenses, /expenses/:id (ExpenseListComponent, ExpenseViewComponent)",
+        status: "covered",
+        spec: "tests/expenses/list.spec.ts",
+        tests: [
+          "loads with the default period, filters and table columns",
+          "quick filter, Payment filter, Type filter (direct/indirect), date range filter",
+          "clicking a row opens the read-only bill",
+          "summary panel shows direct and indirect totals that match the API"
+        ],
+        notes: "List, filters, summary panel, and view are covered."
+      },
+      {
+        module: "Expenses",
+        feature: "Supplier Bill Form Validation & Non-GSTIN Behaviour",
+        route: "/expenses/new (ExpenseFormComponent)",
+        status: "bug",
+        spec: "tests/expenses/validation.spec.ts",
+        tests: [
+          "17 validation tests covering required fields, SAC, rate/qty, dates, URL, duplicate invoice, lines add/duplicate/remove",
+          "supplier without GSTIN: ITC switch is locked [test.fail: Angular reactive forms disabled attribute issue]"
+        ],
+        notes: "16 tests pass/skip conditionally; 1 known UI bug marked test.fail for ITC switch disabled state."
+      },
+      {
+        module: "Expenses",
+        feature: "Manage Expense Categories Offcanvas",
+        route: "/expenses (ExpenseCategoryOffcanvasComponent)",
+        status: "uncovered",
+        spec: "—",
+        tests: [],
+        notes: "Expense category creation/management offcanvas is not tested separately."
+      },
+
+      // ================= CREDIT & DEBIT NOTES =================
+      {
+        module: "Credit & Debit Notes",
+        feature: "List, View, Create Credit Note (Goods Return), Approve & Cancel",
+        route: "/credit-debit-notes, /credit-debit-notes/create, /credit-debit-notes/:id/view",
+        status: "covered",
+        spec: "tests/invoices/credit-debit-notes.spec.ts",
+        tests: [
+          "list shows search, the new-note menu and table columns",
+          "a credit note raised via the API is listed with type, invoice, customer and amount",
+          "view shows the note, its returned line and a summary that matches the API",
+          "creates a goods-return credit note through the form",
+          "approving / cancelling a draft credit note persists",
+          "allows full goods return at reduced unit price after an approved price correction"
+        ],
+        notes: "Credit note lifecycle and price-correction return covered."
+      },
+      {
+        module: "Credit & Debit Notes",
+        feature: "Sales Debit Note & Purchase Debit Note Forms",
+        route: "/credit-debit-notes/sales-debit/create, /credit-debit-notes/purchase-debit/create (DebitNoteFormComponent)",
+        status: "bug",
+        spec: "tests/invoices/credit-debit-notes.spec.ts",
+        tests: [
+          "sales debit note form lists its reasons and validates before saving",
+          "creates a sales debit note for an extra charge through the form [test.fail: UI sends productId '']",
+          "purchase debit note form lists its reasons"
+        ],
+        notes: "Sales debit note creation has a known UI bug (test.fail); purchase debit note submission & edit flows not tested."
+      },
+
+      // ================= LEDGERS =================
+      {
+        module: "Ledgers",
+        feature: "Customer & Supplier Ledgers and Statements",
+        route: "/ledger/customer, /ledger/customer/statement, /ledger/supplier, /ledger/supplier/statement",
+        status: "partial",
+        spec: "tests/ledger/ledgers.spec.ts",
+        tests: [
+          "customer ledger list and statement load",
+          "supplier ledger list and statement load"
+        ],
+        notes: "Load smoke tests only; customer ledger entry detail view (:id/view) and voucher offcanvas not tested."
+      },
+      {
+        module: "Ledgers",
+        feature: "Accounting Ledger List",
+        route: "/ledger/accounting (AccountingLedgerListComponent)",
+        status: "partial",
+        spec: "tests/accounting/accounting-ledger.spec.ts",
+        tests: [
+          "reference-type filter offers Customer Refund"
+        ],
+        notes: "Only verifies reference-type filter option; full ledger filtering/pagination not tested."
+      },
+
+      // ================= ACCOUNTING & VOUCHERS =================
+      {
+        module: "Accounting & Vouchers",
+        feature: "Chart of Accounts, Financial Periods, Journal, Tally Export & Policies",
+        route: "/accounting/chart-of-accounts, financial-periods, journal, tally-export, policies",
+        status: "partial",
+        spec: "tests/accounting/accounting-modules.spec.ts",
+        tests: [
+          "journal entries list and create form load",
+          "chart of accounts loads accounts",
+          "financial periods loads periods",
+          "tally export screen loads",
+          "accounting policies screen loads"
+        ],
+        notes: "Screen load smoke tests only; CRUD/posting actions for CoA, periods, journals, and Tally export not tested."
+      },
+      {
+        module: "Accounting & Vouchers",
+        feature: "Vouchers (List, Create, Edit, View, Reject)",
+        route: "/vouchers, /vouchers/new, /vouchers/:id (VoucherListComponent, Create, View, RejectModal)",
+        status: "partial",
+        spec: "tests/accounting/vouchers.spec.ts",
+        tests: [
+          "loads voucher list with filters and opens create voucher form"
+        ],
+        notes: "Smoke test only; creating, editing, viewing, and rejecting vouchers not tested."
+      },
+      {
+        module: "Accounting & Vouchers",
+        feature: "Year-End Closing",
+        route: "/accounting/year-end-closing (YearEndClosingComponent)",
+        status: "covered",
+        spec: "tests/accounting/year-end-closing.spec.ts",
+        tests: [
+          "the old bare fiscal-year lock route is gone",
+          "refuses to close while a period is still open (conditional E2E_YEAR_END=1)",
+          "previews, closes and locks the year without touching the others",
+          "closes a year whose last period was locked by hand"
+        ],
+        notes: "Scenario tests are opt-in via E2E_YEAR_END=1 because closing is irreversible."
+      },
+
+      // ================= CASHBOOK, BANKBOOK & CHEQUES =================
+      {
+        module: "Cashbook, Bankbook & Cheques",
+        feature: "Cashbook & Bankbook Lists, Search, View & Create",
+        route: "/cashbook, /bankbook (CashbookListComponent, BankbookListComponent, LedgerBookCreateComponent)",
+        status: "bug",
+        spec: "tests/books/cashbook.spec.ts, tests/books/bankbook.spec.ts (book-list.shared.ts)",
+        tests: [
+          "loads with search, add and paging controls; add button opens create form",
+          "approved receipt & payment listed with type, ledgers, amount, status, particulars",
+          "search by voucher number & particulars; view opens voucher",
+          "approved entry offers view and correct/reverse but not edit or delete",
+          "a draft can be deleted from the list [test.fail + conditional skip]"
+        ],
+        notes: "Shared suite covers both Cashbook & Bankbook lists; draft deletion has a known test.fail."
+      },
+      {
+        module: "Cashbook, Bankbook & Cheques",
+        feature: "Cash & Bank Book Report",
+        route: "/reports/cash-book (CashBankReport)",
+        status: "covered",
+        spec: "tests/books/cash-bank-report.spec.ts",
+        tests: [
+          "cash & bank accounts: receipts/payments sides, particulars, opening + receipts - payments = closing",
+          "date range filtering, account filter, quick filter, Excel export (.xlsx), and Print dialog"
+        ],
+        notes: "Thoroughly tested across both cash and bank modes."
+      },
+      {
+        module: "Cashbook, Bankbook & Cheques",
+        feature: "Cash Handover",
+        route: "/cash-handover (CashHandoverFormComponent)",
+        status: "partial",
+        spec: "tests/books/cash-handover.spec.ts",
+        tests: [
+          "loads handover form and validates required fields"
+        ],
+        notes: "Load and validation tested; actual handover submission not tested."
+      },
+      {
+        module: "Cashbook, Bankbook & Cheques",
+        feature: "Cheque Instruments (Deposit, Clear, Bounce/Return & Charges)",
+        route: "/cheque-instruments (ChequeInstrumentsListComponent + Modals)",
+        status: "partial",
+        spec: "tests/receipts/cheque-lifecycle.spec.ts, tests/receipts/cheque-return-validation.spec.ts",
+        tests: [
+          "partial clear, then bounce with bank & customer charges (3 cases)",
+          "Cheque return: bank charge on a RECEIVED cheque is rejected, customer charge alone accepted"
+        ],
+        notes: "Lifecycle & return charge rules tested; EditChequeModal, BulkDepositModal, and BulkClearModal UI not separately tested."
+      },
+
+      // ================= MASTERS =================
+      {
+        module: "Masters",
+        feature: "Customers & Suppliers (List, Create, View, Edit, Advances)",
+        route: "/customers, /suppliers",
+        status: "partial",
+        spec: "tests/masters/parties.spec.ts",
+        tests: [
+          "customers list and new customer form load",
+          "suppliers list and new supplier form load"
+        ],
+        notes: "Load smoke tests only; create/edit persistence, view, and advances tabs not tested."
+      },
+      {
+        module: "Masters",
+        feature: "Products, Categories, Sub-Categories, Bulk Import, Price History & Promotions",
+        route: "/products, /categories, /sub-categories, /promotions",
+        status: "partial",
+        spec: "tests/masters/catalogue.spec.ts",
+        tests: [
+          "products list, new product, bulk import, and price history load",
+          "categories and sub-categories load",
+          "promotions list and new promotion form load"
+        ],
+        notes: "Load smoke tests only; CRUD, bulk CSV import execution, and product reservations offcanvas not tested."
+      },
+      {
+        module: "Masters",
+        feature: "Drivers, Trucks & Banks",
+        route: "/drivers, /trucks, /banks",
+        status: "partial",
+        spec: "tests/masters/fleet-and-banks.spec.ts",
+        tests: [
+          "drivers list and new driver form load",
+          "trucks list and new truck form load",
+          "banks screen loads"
+        ],
+        notes: "Load smoke tests only; create/edit/view persistence not tested."
+      },
+      {
+        module: "Masters",
+        feature: "Freight Rate Masters (9 Configuration Routes)",
+        route: "/freight-rates, /freight-categories, /freight-category-slabs, /distance-zones, /weight-classes, /upstairs-surcharge, /business-groups, /business-group-exceptions, /product-freight-exceptions",
+        status: "partial",
+        spec: "tests/masters/freight-masters.spec.ts",
+        tests: [
+          "All 9 freight master routes load cleanly"
+        ],
+        notes: "Load smoke tests for all 9 routes; editing matrices/slabs/zones not tested."
+      },
+
+      // ================= LOGISTICS =================
+      {
+        module: "Logistics",
+        feature: "Trips (List, Filter, Create, Complete, Change Vehicle, Recall)",
+        route: "/trips, /trips/new, /trips/:id, /trips/:id/complete",
+        status: "partial",
+        spec: "tests/logistics/trips.spec.ts",
+        tests: [
+          "loads list, switches status tabs, and searches",
+          "create trip form validates required fields"
+        ],
+        notes: "List/tabs/search and create validation tested; trip creation, manifest view, vehicle change, recall, and completion not tested."
+      },
+      {
+        module: "Logistics",
+        feature: "E-Way Bills (List, View, Update Vehicle, Cancel)",
+        route: "/eway-bill, /eway-bill/:id",
+        status: "partial",
+        spec: "tests/sales/eway-bill.spec.ts",
+        tests: [
+          "loads list with search, date, and status filters"
+        ],
+        notes: "List/filters tested; E-Way bill view, update modal, and cancel modal not tested."
+      },
+      {
+        module: "Logistics",
+        feature: "Freight Calculator",
+        route: "/freight-calculator (FreightCalculatorComponent)",
+        status: "covered",
+        spec: "tests/logistics/freight-calculator.spec.ts",
+        tests: [
+          "calculates freight for a product and resets (conditional skip if !product)"
+        ],
+        notes: "Calculation and reset tested."
+      },
+
+      // ================= REPORTS =================
+      {
+        module: "Reports",
+        feature: "Reports Home & Core Sales/Receivables/Cheque Reports",
+        route: "/reports, date-wise-sales, customer-balance, sales-by-product, dues-by-customer, sales-history-by-customer, credit-note-report, cheque-report, return-cheque-report",
+        status: "bug",
+        spec: "tests/reports/reports.spec.ts",
+        tests: [
+          "Reports home cards navigate to target reports",
+          "Date Wise Sales, Customer Balance, Sales by Product, Dues by Customer, Sales History, Credit Note Report",
+          "Cheque Report & Return Cheque Report [test.fail: cheque-report missing <app-table-quick-filter>]"
+        ],
+        notes: "Covers generation, quick filters, Excel/Print; Cheque Report quick filter is a known UI bug."
+      },
+      {
+        module: "Reports",
+        feature: "Financial, Book & Aging Reports",
+        route: "/reports/trial-balance, income-statement, balance-sheet, subledger-reconciliation, day-book, debtor-aging, creditor-aging, advance-aging",
+        status: "covered",
+        spec: "tests/reports/reports-financials.spec.ts",
+        tests: [
+          "Trial Balance, Income Statement, Balance Sheet, Subledger Reconciliation, Day Book",
+          "Debtor Aging, Creditor Aging, Advance Aging (+ Excel)"
+        ],
+        notes: "All 8 financial and aging reports verified."
+      },
+      {
+        module: "Reports",
+        feature: "Purchase, GST & Admin Usage Reports",
+        route: "/reports/purchase-register, gst-purchase-by-supplier, gst-credit-note-report, gstr1-report, gstr3b-report, itc-reconciliation, api-usage",
+        status: "covered",
+        spec: "tests/reports/reports-purchase-gst.spec.ts",
+        tests: [
+          "Purchase Register, GST Purchase by Supplier, GST Credit Note Report",
+          "GSTR-1 (Excel & JSON), GSTR-3B (Excel & PDF), ITC Reconciliation, API Usage Report"
+        ],
+        notes: "All 7 purchase, GST, and API usage reports verified."
+      },
+      {
+        module: "Reports",
+        feature: "Customer Ledger, Date Wise Receipt & Inventory/Margin Reports",
+        route: "/reports/customer-ledger, date-wise-receipt, stock-between-dates, stock-summary, profit-by-category, product-price-report",
+        status: "bug",
+        spec: "tests/reports/reports-receivables-inventory.spec.ts",
+        tests: [
+          "legacy /reports/customer-wise-accounts redirect, Customer Ledger, Date Wise Receipt",
+          "Stock Between Dates, Stock Summary, Product Price Report",
+          "Profit by Category [test.fail: extractDynamicTable ignores payload.lines]"
+        ],
+        notes: "5 of 6 pass; Profit by Category has a known UI bug (test.fail)."
+      },
+
+      // ================= STOCK COUNT & GODOWNS =================
+      {
+        module: "Stock Count & Godowns",
+        feature: "Godowns, Stock Counts & Count Sheet",
+        route: "/godowns, /stock-counts, /stock-counts/count",
+        status: "partial",
+        spec: "tests/stock-count/stock-count.spec.ts",
+        tests: [
+          "godowns: loads list, creates a new godown, and opens edit",
+          "stock-counts: loads list with filters and opens new count form",
+          "count-sheet: loads count home"
+        ],
+        notes: "Godown create/edit works; full stock count creation, godown sheet entry, variance review, and approval modals are not tested."
+      },
+
+      // ================= AUTH, USERS, PROFILE, DASHBOARD & ADMIN =================
+      {
+        module: "Auth, Users, Profile, Dashboard & Admin",
+        feature: "Login & Route Protection",
+        route: "/login (LoginComponent, authGuard)",
+        status: "covered",
+        spec: "tests/auth/login.spec.ts",
+        tests: [
+          "shows sign-in form, validates mobile & password, rejects malformed/wrong credentials",
+          "signs in with valid credentials; redirects protected routes to login when signed out"
+        ],
+        notes: "2FA login step (TwoFactorStepComponent) not tested in E2E."
+      },
+      {
+        module: "Auth, Users, Profile, Dashboard & Admin",
+        feature: "Account Security (2FA Setup) & Change Password",
+        route: "/account/security, /account/change-password",
+        status: "covered",
+        spec: "tests/account/account.spec.ts",
+        tests: [
+          "change-password validates required fields, mismatch, and wrong current password",
+          "security page loads authenticator status and can start/cancel setup without enabling 2FA"
+        ],
+        notes: "Covers validation and non-destructive 2FA setup flow."
+      },
+      {
+        module: "Auth, Users, Profile, Dashboard & Admin",
+        feature: "Users Management & Staff Signatures",
+        route: "/users, /users/new, /users/:id/edit",
+        status: "covered",
+        spec: "tests/users/users.spec.ts, tests/users/signature.spec.ts",
+        tests: [
+          "loads users list and opens new user form",
+          "every active staff user has a signature; list shows Uploaded/Missing badge",
+          "rejects non-image file and image over 500 KB client-side"
+        ],
+        notes: "Signature upload/validation well covered; user edit and ResetPasswordModal not tested."
+      },
+      {
+        module: "Auth, Users, Profile, Dashboard & Admin",
+        feature: "Business Profile & Freight SAC Configuration",
+        route: "/business-profile, /business-profile/:id/edit",
+        status: "bug",
+        spec: "tests/business-profile/business-profile.spec.ts, tests/business-profile/freight-sac.spec.ts",
+        tests: [
+          "loads business profile list and opens profile edit form",
+          "freight SAC code is editable, validated, saved and shown on view [test.fail + conditional skip]"
+        ],
+        notes: "Freight SAC test is marked test.fail."
+      },
+      {
+        module: "Auth, Users, Profile, Dashboard & Admin",
+        feature: "Dashboard Classic & V2",
+        route: "/dashboard, /dashboard-v2",
+        status: "covered",
+        spec: "tests/dashboard/dashboard.spec.ts",
+        tests: [
+          "loads greeting banner, refreshes, and switches to v2",
+          "dashboard-v2 switches tabs and returns to classic dashboard"
+        ],
+        notes: "Covers navigation and tab switching between classic and v2 dashboards."
+      },
+      {
+        module: "Auth, Users, Profile, Dashboard & Admin",
+        feature: "Settings, Data Requests, Activity Logs, Outbox & Ledger Verify",
+        route: "/settings, /data-requests, /activity-logs/*, /admin/outbox, /admin/ledger-verify",
+        status: "partial",
+        spec: "tests/admin/admin.spec.ts",
+        tests: [
+          "app settings loads",
+          "data requests loads",
+          "activity logs loads",
+          "outbox events loads",
+          "ledger verify loads"
+        ],
+        notes: "Smoke load checks for all 5 admin/settings routes; functional actions not tested."
+      }
+    ];
+
+    const MODULES = [
+      "All Modules",
+      ...Array.from(new Set(MATRIX_DATA.map((item) => item.module)))
+    ];
+
+    const STATUS_META = {
+      covered: { label: "Covered", cls: "badge-covered" },
+      partial: { label: "Partial", cls: "badge-partial" },
+      bug: { label: "Known Bug", cls: "badge-bug" },
+      uncovered: { label: "Not Covered", cls: "badge-uncovered" }
+    };
+
+    let activeModule = "All Modules";
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const resetBtn = document.getElementById("resetBtn");
+    const modulePills = document.getElementById("modulePills");
+    const matrixBody = document.getElementById("matrixBody");
+    const emptyState = document.getElementById("emptyState");
+    const resultCount = document.getElementById("resultCount");
+
+    function renderPills() {
+      modulePills.innerHTML = "";
+      MODULES.forEach((mod) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill" + (mod === activeModule ? " active" : "");
+        btn.textContent = mod;
+        btn.addEventListener("click", () => {
+          activeModule = mod;
+          renderPills();
+          renderTable();
+        });
+        modulePills.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateSummary(rows) {
+      const counts = { total: rows.length, covered: 0, partial: 0, bug: 0, uncovered: 0 };
+      rows.forEach((r) => {
+        counts[r.status] = (counts[r.status] || 0) + 1;
+      });
+      document.getElementById("stat-total").textContent = counts.total;
+      document.getElementById("stat-covered").textContent = counts.covered;
+      document.getElementById("stat-partial").textContent = counts.partial;
+      document.getElementById("stat-bug").textContent = counts.bug;
+      document.getElementById("stat-uncovered").textContent = counts.uncovered;
+    }
+
+    function renderTable() {
+      const query = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+
+      const filtered = MATRIX_DATA.filter((row) => {
+        if (activeModule !== "All Modules" && row.module !== activeModule) return false;
+        if (status !== "all" && row.status !== status) return false;
+        if (!query) return true;
+        const haystack = [
+          row.module,
+          row.feature,
+          row.route,
+          row.spec,
+          row.notes,
+          ...row.tests
+        ].join(" ").toLowerCase();
+        return haystack.includes(query);
+      });
+
+      updateSummary(filtered);
+      resultCount.textContent = `Showing ${filtered.length} of ${MATRIX_DATA.length} features`;
+
+      if (filtered.length === 0) {
+        matrixBody.innerHTML = "";
+        emptyState.hidden = false;
+        return;
+      }
+
+      emptyState.hidden = true;
+      matrixBody.innerHTML = filtered.map((row) => {
+        const meta = STATUS_META[row.status];
+        const testsHtml = row.tests.length
+          ? `<ul class="test-list">${row.tests.map((t) => `<li>${escapeHtml(t)}</li>`).join("")}</ul>`
+          : "";
+        return `
+          <tr>
+            <td><span class="module-tag">${escapeHtml(row.module)}</span></td>
+            <td>
+              <strong>${escapeHtml(row.feature)}</strong><br />
+              <span class="route-code">${escapeHtml(row.route)}</span>
+            </td>
+            <td><span class="badge ${meta.cls}">${meta.label}</span></td>
+            <td>
+              <div class="spec-file">${escapeHtml(row.spec)}</div>
+              ${testsHtml}
+            </td>
+            <td>${escapeHtml(row.notes)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    searchInput.addEventListener("input", renderTable);
+    statusFilter.addEventListener("change", renderTable);
+    resetBtn.addEventListener("click", () => {
+      activeModule = "All Modules";
+      searchInput.value = "";
+      statusFilter.value = "all";
+      renderPills();
+      renderTable();
+    });
+
+    renderPills();
+    renderTable();
+  </script>
+</body>
+</html>
