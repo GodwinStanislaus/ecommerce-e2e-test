@@ -173,6 +173,10 @@ test.describe('Sales by Product report', () => {
     await expect(rp.dataRows().filter({ has: rp.page.getByRole('cell', { name: inv.invoiceNumber, exact: true }) })).toHaveCount(1);
     await expect(rp.excel).toBeVisible();
     await expect(rp.print).toBeVisible();
+
+    const download = await rp.downloadExcel();
+    expect(download.suggestedFilename()).toMatch(/\.xlsx$/);
+    expect(statSync(await download.path()).size).toBeGreaterThan(1000);
   });
 });
 
@@ -196,6 +200,10 @@ test.describe('Dues by Customer report', () => {
     expect(parseMoney(await row.getByRole('cell').nth(3).innerText())).toBe(inv.grandTotal);
     await expect(rp.excel).toBeVisible();
     await expect(rp.print).toBeVisible();
+
+    const download = await rp.downloadExcel();
+    expect(download.suggestedFilename()).toMatch(/\.xlsx$/);
+    expect(statSync(await download.path()).size).toBeGreaterThan(1000);
   });
 });
 
@@ -242,6 +250,10 @@ test.describe('Credit Note report', () => {
     await expect(row).toContainText(inv.product.name);
     await expect(rp.excel).toBeVisible();
     await expect(rp.print).toBeVisible();
+
+    const download = await rp.downloadExcel();
+    expect(download.suggestedFilename()).toMatch(/\.xlsx$/);
+    expect(statSync(await download.path()).size).toBeGreaterThan(1000);
   });
 });
 
@@ -255,6 +267,10 @@ test.describe('Cheque reports', () => {
     await expect(page.getByText(/GRAND TOTAL/i)).toBeVisible();
     await expect(rp.excel).toBeVisible();
     await expect(rp.print).toBeVisible();
+
+    const download = await rp.downloadExcel();
+    expect(download.suggestedFilename()).toMatch(/\.xlsx$/);
+    expect(statSync(await download.path()).size).toBeGreaterThan(1000);
   });
 
   test('Cheque Report has a quick filter', async ({ page }) => {
