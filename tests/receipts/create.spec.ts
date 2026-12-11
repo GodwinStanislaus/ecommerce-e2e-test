@@ -78,7 +78,7 @@ test.describe('Record receipt', () => {
     expect(Number(after.amountDue)).toBe(0);
 
     await rp.gotoView(created.id);
-    await expect(rp.viewHeading).toHaveText(created.receiptNumber);
+    await expect(rp.viewHeading).toContainText(created.receiptNumber);
     await expect(page.getByText(`Ref: ${reference}`)).toBeVisible();
     await expect(rp.allocationRow(invoice.invoiceNumber)).toContainText('PAID');
   });
@@ -113,7 +113,7 @@ test.describe('Record receipt', () => {
     expect(a.amountDue + b.amountDue).toBe(first.amountDue + second.amountDue - paying);
 
     await rp.gotoView(created.id);
-    await expect(page.locator('.allocation-row')).toHaveCount(persisted.allocations.length);
+    await expect(rp.allocationRows()).toHaveCount(persisted.allocations.length);
   });
 
   test('opened from an invoice link, the invoice is selected and the amount pre-filled', async ({ page, api, uid }) => {
@@ -191,7 +191,7 @@ test.describe('Record receipt: validation', () => {
     await expect(rp.submit).toBeEnabled();
     await rp.submit.click();
 
-    await expect(rp.formError).toContainText('Please fill all required fields');
+    await expect(rp.validationSummary).toBeVisible();
     await expect(page.getByText('Payment method is required')).toBeVisible();
 
     const receipts = await api.get('/receipt/list', { search: customer.name });
@@ -210,7 +210,7 @@ test.describe('Record receipt: validation', () => {
     await rp.submit.click();
 
     await expect(page.getByText('Reference number is required')).toBeVisible();
-    await expect(rp.formError).toContainText('Please fill all required fields');
+    await expect(rp.validationSummary).toBeVisible();
   });
 
   test('a zero amount is rejected', async ({ page, api, uid }) => {

@@ -75,7 +75,7 @@ test.describe('Record purchase payment', () => {
 
     // The detail screen shows the same voucher.
     await pp.gotoView(created.id);
-    await expect(pp.viewHeading).toHaveText(created.paymentNumber);
+    await expect(pp.viewHeading).toContainText(created.paymentNumber);
     await expect(page.getByText('ACTIVE', { exact: true })).toBeVisible();
     await expect(page.getByText(`Ref: ${reference}`)).toBeVisible();
     await expect(page.getByText(bank.bankName).first()).toBeVisible();
@@ -118,7 +118,7 @@ test.describe('Record purchase payment', () => {
     expect(Number(a.amountDue) + Number(b.amountDue)).toBe(totalDue - paying);
 
     await pp.gotoView(created.id);
-    await expect(page.locator('.allocation-row')).toHaveCount(2);
+    await expect(pp.allocationRows()).toHaveCount(2);
   });
 
   test('opened from an invoice, the amount is pre-filled and paying clears it', async ({ page, api, uid }) => {
@@ -166,16 +166,16 @@ test.describe('Record purchase payment: validation', () => {
     // The primary company bank is pre-selected; clearing it must be flagged.
     await expect(pp.bankAccount).not.toHaveValue('');
     await pp.bankAccount.selectOption('');
+    await pp.bankAccount.focus();
     await pp.bankAccount.blur();
 
-    await expect(page.getByText('Reference number is required.')).toBeVisible();
-    await expect(page.getByText('Bank account is required.')).toBeVisible();
+    // Invalid fields are outlined; the messages are listed in the summary once submit is attempted.
+    await expect(pp.reference).toHaveClass(/is-invalid/);
+    await expect(pp.bankAccount).toHaveClass(/is-invalid/);
   });
 
-  // UI convention (ecommerce-bolt/.github/copilot-instructions.md): never disable submit for
-  // validation; clicking it must reveal the errors. The screen disables the button instead.
+  // UI convention: never disable submit for validation; clicking it reveals the errors in a summary.
   test('submitting an incomplete form shows the errors instead of a disabled button', async ({ page, api, uid }) => {
-    test.fail(true, 'BUG: submit is disabled while the form is invalid; there is no submitted state or error summary');
     const supplier = await createSupplier(api, uid('E2E Sup'));
     const invoice = await createPurchaseInvoice(api, supplier.id, uid('SB'));
     const pp = new PurchasePaymentPage(page);
@@ -187,7 +187,8 @@ test.describe('Record purchase payment: validation', () => {
 
     await expect(pp.submit).toBeEnabled({ timeout: 2_000 });
     await pp.submit.click();
-    await expect(page.getByText('Reference number is required.')).toBeVisible();
+    await expect(pp.validationSummary).toContainText('Reference No');
+    await expect(pp.reference).toHaveClass(/is-invalid/);
   });
 
   test('no payment is created when the form is incomplete', async ({ page, api, uid }) => {
@@ -199,7 +200,9 @@ test.describe('Record purchase payment: validation', () => {
     await pp.pickSupplier(supplier.name);
     await pp.selectInvoice(invoice.invoiceNumber);
     await expect(pp.method).toHaveValue('');
-    await expect(pp.submit).toBeDisabled();
+    await expect(pp.submit).toBeEnabled();
+    await pp.submit.click();
+    await expect(pp.validationSummary).toContainText('Method');
 
     const payments = await api.get(`/payment/invoice/${invoice.id}`);
     expect(payments).toEqual([]);

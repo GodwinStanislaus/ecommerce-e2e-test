@@ -232,7 +232,7 @@ test.describe('Purchase orders', () => {
 
       await expect(po.page.getByText('Invalid format (e.g. TN38AB1234)')).toBeVisible();
       await expect(po.page.getByText('Must be exactly 12 digits')).toBeVisible();
-      await expect(po.page.getByText('Max 16 chars: letters, digits, / and -; cannot start with 0')).toBeVisible();
+      await expect(po.page.getByText('Max 16 chars: letters, digits, / and - only (no spaces); cannot start with 0, / or -')).toBeVisible();
       await expect(po.validationSummary).toContainText('Vehicle No');
       await expect(po.validationSummary).toContainText('E-Way Bill');
       await expect(po.validationSummary).toContainText('Supplier Invoice #');

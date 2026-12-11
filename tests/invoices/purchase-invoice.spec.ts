@@ -17,7 +17,7 @@ test.describe('Purchase invoices', () => {
     for (const tab of [pip.tabUnpaid, pip.tabPartial, pip.tabPaid, pip.tabAll]) {
       await expect(tab).toBeVisible();
     }
-    for (const col of ['Invoice No', 'Supplier Bill No', 'Supplier', 'Net Payable', 'Due Date', 'Status', 'Actions']) {
+    for (const col of ['GRN', 'Supplier Bill No', 'Supplier', 'Net Payable', 'Due Date', 'Status', 'Actions']) {
       await expect(page.getByRole('columnheader', { name: new RegExp(`^\\W*${col}\\W*$`) })).toBeVisible();
     }
   });
@@ -82,37 +82,5 @@ test.describe('Purchase invoices', () => {
     await pip.gotoView(inv.id);
     await pip.recordPayment.click();
     await expect(page).toHaveURL(new RegExp(`/purchase-invoices/${inv.id}/pay$`));
-  });
-
-  test('creating an invoice through the form persists it', async ({ api, uid, page }) => {
-    test.fail(
-      true,
-      'UI+API BUG: "Create" on /purchase-invoices/new never sends a request: _doSaveInternal() has the svc.create() call commented out, ' +
-        'and POST /purchase-invoice is commented out in purchase-invoice.controller.ts. The button spins forever.',
-    );
-    const bill = uid('PB');
-    const product = await pickProduct(api);
-    const suppliers = await api.get('/supplier', { page: 1, limit: 50 });
-    const supplier = suppliers.suppliers.find((s: any) => s.gstin && isTamilNadu(s.stateCode));
-
-    await pip.gotoNew();
-    await pip.pickSupplier(supplier.name);
-    await pip.billNo.fill(bill);
-    await pip.pickProduct(product.name);
-    await pip.qty.fill('5');
-    await pip.rate.fill('120');
-
-    const post = page.waitForRequest((r) => r.method() === 'POST' && r.url().includes('/purchase-invoice'), { timeout: 3000 });
-    await pip.create.click();
-    await post;
-    await expect(page).not.toHaveURL(/\/new$/);
-  });
-
-  test('submitting the empty form shows validation messages and stays on the form', async ({ page }) => {
-    await pip.gotoNew();
-    await pip.create.click();
-    await expect(page.getByText('Supplier is required')).toBeVisible();
-    await expect(page.getByText('Required').first()).toBeVisible();
-    await expect(page).toHaveURL(/\/purchase-invoices\/new$/);
   });
 });

@@ -23,10 +23,10 @@ test.describe('Receipt detail', () => {
     const rp = new ReceiptPage(page);
     await rp.gotoView(receipt.id);
 
-    await expect(rp.viewHeading).toHaveText(receipt.receiptNumber);
+    await expect(rp.viewHeading).toContainText(receipt.receiptNumber);
     await expect(page.getByText('ACTIVE', { exact: true })).toBeVisible();
-    await expect(page.locator('.customer-name')).toHaveText(customer.name);
-    await expect(page.locator('.method-text')).toHaveText('UPI');
+    await expect(rp.summaryBlock('Customer')).toContainText(customer.name);
+    await expect(rp.summaryBlock('Payment Method')).toContainText('UPI');
     await expect(page.getByText(`Ref: ${reference}`)).toBeVisible();
 
     const allocation = rp.allocationRow(invoice.invoiceNumber);
@@ -38,6 +38,7 @@ test.describe('Receipt detail', () => {
 
   test('an unknown receipt id does not render a receipt', async ({ page }) => {
     await page.goto('/receipt/00000000-0000-4000-8000-000000000000/view');
-    await expect(page.locator('.receipt-main')).toHaveCount(0);
+    await expect(page.getByText('Receipt Not Found')).toBeVisible();
+    await expect(page.getByText('Allocations', { exact: false })).toHaveCount(0);
   });
 });

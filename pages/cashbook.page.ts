@@ -197,7 +197,7 @@ export class CashBookReportPage extends AppPage {
       party: c[3] ?? '',
       receipts: num(c[4] ?? ''),
       payments: num(c[5] ?? ''),
-      balance: num(c[6] ?? ''),
+      balance: signedBalance(c[6] ?? ''),
     };
   }
 
@@ -215,8 +215,11 @@ function escapeRe(s: string): string {
 const num = parseMoney;
 
 /** Balances read as signed amounts: Dr positive, Cr negative (receipts raise, payments lower). */
-async function moneyIn(locator: Locator): Promise<number> {
-  const text = await locator.innerText();
+function signedBalance(text: string): number {
   const value = Math.abs(num(text));
   return /\bCr\b/i.test(text) ? -value : value;
+}
+
+async function moneyIn(locator: Locator): Promise<number> {
+  return signedBalance(await locator.innerText());
 }

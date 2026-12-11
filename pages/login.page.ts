@@ -49,7 +49,17 @@ export class LoginPage {
       // Typing (not fill) so the digit boxes advance on their own.
       await this.code.click();
       await this.code.pressSequentially(env.twoFactorCode);
-      await this.verify.click();
+      // Newer UIs submit on the sixth digit (Verify disables, then the step is replaced); older ones need the click.
+      const verifyReady = this.verify.and(this.page.locator(':enabled'));
+      await Promise.race([landed, verifyReady.or(this.workspaceHeading).first().waitFor()]);
+      if (await verifyReady.isVisible()) {
+        try {
+          await verifyReady.click({ timeout: 3000 });
+        } catch (error) {
+          // The auto-submit can replace the step between the check and the click; only that is fine.
+          if (await this.codeHeading.isVisible()) throw error;
+        }
+      }
       await Promise.race([landed, picker]);
     }
 

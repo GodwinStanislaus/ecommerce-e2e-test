@@ -16,7 +16,7 @@ test.describe('Purchase payment detail', () => {
     const pp = new PurchasePaymentPage(page);
     await pp.gotoView(payment.id);
 
-    await expect(pp.viewHeading).toHaveText(payment.paymentNumber);
+    await expect(pp.viewHeading).toContainText(payment.paymentNumber);
     await expect(page.getByText('ACTIVE', { exact: true })).toBeVisible();
     await expect(page.getByText(supplier.name)).toBeVisible();
     await expect(page.getByText(`Ref: ${reference}`)).toBeVisible();
@@ -36,8 +36,9 @@ test.describe('Purchase payment detail', () => {
     const pp = new PurchasePaymentPage(page);
     await pp.gotoView(payment.id);
 
-    await expect(page.locator('.method-text')).toHaveText('Cash');
-    await expect(page.getByRole('heading', { name: 'Bank Account' })).toHaveCount(0);
+    await expect(pp.summaryBlock('Payment Method')).toContainText('Cash');
+    await expect(pp.summaryBlock('Payment Method')).toBeVisible();
+    await expect(page.getByText('Bank Account', { exact: true })).toHaveCount(0);
   });
 
   test('an unknown payment id shows an error, not a blank page', async ({ page }) => {

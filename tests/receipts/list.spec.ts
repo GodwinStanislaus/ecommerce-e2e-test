@@ -76,7 +76,7 @@ test.describe('Receipts list', () => {
     await rp.rowContaining(receipt.receiptNumber).getByTitle('View receipt').click();
 
     await expect(page).toHaveURL(new RegExp(`/receipt/${receipt.id}/view`));
-    await expect(rp.viewHeading).toHaveText(receipt.receiptNumber);
+    await expect(rp.viewHeading).toContainText(receipt.receiptNumber);
   });
 
   test('the row shows the settled invoice number and what is still due', async ({ page, api, uid }) => {

@@ -176,7 +176,7 @@ test.describe('Credit and debit notes', () => {
     // 1. Create and approve a PRICE_CORRECTION credit note for all products on the invoice.
     await cdn.gotoCreate();
     await cdn.pickInvoice(inv.invoiceNumber);
-    await cdn.reason.selectOption({ label: 'Price Difference' });
+    await cdn.reason.selectOption({ label: 'Overcharge' });
     await cdn.returnType('Price Correction').click();
     await cdn.description.fill(uid('price-corr'));
 

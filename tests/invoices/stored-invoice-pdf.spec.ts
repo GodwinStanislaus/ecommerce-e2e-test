@@ -26,6 +26,11 @@ test.describe('Stored invoice PDF', () => {
       await expect(pdf.printV2Button).toBeVisible();
 
       const popup = page.waitForEvent('popup');
+      // Headless Chromium has no PDF viewer, so pointing the tab at the PDF blob can surface as a download.
+      // Listen from the moment the popup exists: the download can fire before `await popup` resumes.
+      const downloaded = new Promise<void>((resolve) => {
+        page.context().on('page', (tab) => tab.on('download', () => resolve()));
+      });
       const docResponse = await pdf.afterResponse('GET', `/sales-invoice/${inv.id}/document`, () => pdf.printV2Button.click());
       expect(docResponse.status()).toBe(200);
       expect(docResponse.headers()['content-type']).toContain('application/pdf');
@@ -33,7 +38,8 @@ test.describe('Stored invoice PDF', () => {
 
       // The tab is opened from the click and then pointed at the PDF blob.
       const tab = await popup;
-      await expect.poll(() => tab.url(), { message: 'popup shows the PDF blob' }).toMatch(/^blob:/);
+      const blobUrl = expect.poll(() => tab.url(), { message: 'popup shows the PDF blob' }).toMatch(/^blob:/);
+      await Promise.any([downloaded, blobUrl]);
       await expect(pdf.printV2Button).toBeVisible();
       await expect(pdf.page.getByText('Preparing…')).toHaveCount(0);
     });

@@ -66,9 +66,9 @@ export class SalesInvoicePage extends AppPage {
     return row.getByTitle('View details');
   }
 
-  /** Document header of the view screen, e.g. "INVOICE #12". */
+  /** Document title of the view screen ("Invoice #12"): a visually hidden h1, since the top bar shows the title. */
   viewHeader(invoiceNumber: string): Locator {
-    return this.page.getByText(`INVOICE #${invoiceNumber}`);
+    return this.page.getByRole('heading', { name: new RegExp(`^Invoice #${invoiceNumber}$`) });
   }
 
   totalsRow(label: string): Locator {

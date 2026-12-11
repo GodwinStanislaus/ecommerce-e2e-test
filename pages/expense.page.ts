@@ -95,7 +95,7 @@ export class ExpensePage extends AppPage {
     this.save = page.getByRole('button', { name: 'Save bill' });
     this.saveAndAdd = page.getByRole('button', { name: /Save & add another/ });
     this.cancel = page.getByRole('button', { name: 'Cancel' });
-    this.problems = page.getByRole('alert').filter({ hasText: 'Please fix:' });
+    this.problems = page.getByRole('alert').filter({ hasText: 'Please complete the required fields' });
   }
 
   /** The list filters' <label>s are not linked to their controls (UI a11y gap), so find the control in the label's column. */
@@ -192,9 +192,13 @@ export class ExpensePage extends AppPage {
     await expect(async () => {
       await l.head.click();
       await l.head.fill(head);
-      await option.click({ timeout: 2000 });
+      await expect(option).toBeVisible({ timeout: 3000 });
+      // dispatchEvent skips the stability wait: the list re-renders under a real pointer click and detaches the option.
+      await option.dispatchEvent('click', undefined, { timeout: 3000 });
+      // Typing alone leaves the text in the box; the list closing is what proves an option was picked.
+      await expect(this.page.getByRole('listbox')).toBeHidden({ timeout: 1000 });
       await expect(l.head).toHaveValue(head, { timeout: 1000 });
-    }).toPass({ timeout: 15000 });
+    }).toPass({ timeout: 30000 });
   }
 
   async fillLine(n: number, input: LineInput): Promise<void> {

@@ -19,6 +19,7 @@ export class PurchasePaymentPage extends AppPage {
   readonly submitError: Locator;
   // view
   readonly viewHeading: Locator;
+  readonly validationSummary: Locator;
 
   constructor(page: Page) {
     super(page);
@@ -31,9 +32,11 @@ export class PurchasePaymentPage extends AppPage {
     this.method = page.getByLabel(/^Method/);
     this.bankAccount = page.getByLabel(/^Bank Account/);
     this.reference = page.getByLabel('Reference No');
-    this.submit = page.locator('form button[type="submit"]');
+    this.submit = page.locator('app-form-action-bar .bar-body button').last();
     this.submitError = page.locator('.alert-danger');
-    this.viewHeading = page.getByRole('heading', { level: 1 });
+    // The view screen has no <h1>: the title is the card header bar ("PAYMENT #<number>" plus status badges).
+    this.validationSummary = page.getByRole('alert').filter({ hasText: 'Please complete the required fields' });
+    this.viewHeading = page.getByRole('heading', { name: /^Payment #/ });
   }
 
   async gotoList(): Promise<void> {
@@ -103,7 +106,17 @@ export class PurchasePaymentPage extends AppPage {
     return this.afterResponse('POST', /\/payment$/, () => this.submit.click());
   }
 
+  /** Every allocation row of the view screen. */
+  allocationRows(): Locator {
+    return this.page.locator('.table-responsive tbody tr');
+  }
+
   allocationRow(invoiceNumber: string): Locator {
-    return this.page.locator('.allocation-row').filter({ hasText: invoiceNumber });
+    return this.allocationRows().filter({ hasText: invoiceNumber });
+  }
+
+  /** Label/value block in the view screen's summary (e.g. "Supplier", "Payment Method", "Bank Account"). */
+  summaryBlock(label: string): Locator {
+    return this.page.getByText(label, { exact: true }).locator('xpath=..');
   }
 }

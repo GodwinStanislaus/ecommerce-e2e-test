@@ -17,6 +17,7 @@ export class ReceiptPage extends AppPage {
   readonly bank: Locator;
   readonly submit: Locator;
   readonly formError: Locator;
+  readonly validationSummary: Locator;
   readonly successAlert: Locator;
   // view
   readonly viewHeading: Locator;
@@ -32,10 +33,12 @@ export class ReceiptPage extends AppPage {
     this.method = page.getByLabel('Payment Method');
     this.reference = page.getByLabel('Reference');
     this.bank = page.getByLabel('Our Bank');
-    this.submit = page.locator('form button[type="submit"]');
+    this.submit = page.locator('app-form-action-bar .bar-body button').last();
     this.formError = page.locator('.alert-danger');
+    this.validationSummary = page.getByRole('alert').filter({ hasText: 'Please complete the required fields' });
     this.successAlert = page.locator('.alert-success');
-    this.viewHeading = page.getByRole('heading', { level: 1 });
+    // The view screen has no <h1>: the title is the card header bar ("RECEIPT #<number>" plus status badges).
+    this.viewHeading = page.getByRole('heading', { name: /^Receipt #/ });
   }
 
   async gotoList(): Promise<void> {
@@ -103,7 +106,17 @@ export class ReceiptPage extends AppPage {
     return this.afterResponse('POST', /\/receipt$/, () => this.submit.click());
   }
 
+  /** Every allocation row of the view screen. */
+  allocationRows(): Locator {
+    return this.page.locator('tr[data-allocation-id]');
+  }
+
   allocationRow(invoiceNumber: string): Locator {
-    return this.page.locator('.allocation-row').filter({ hasText: invoiceNumber });
+    return this.allocationRows().filter({ hasText: invoiceNumber });
+  }
+
+  /** Label/value block in the view screen's summary (e.g. "Customer", "Payment Method"). */
+  summaryBlock(label: string): Locator {
+    return this.page.getByText(label, { exact: true }).locator('xpath=..');
   }
 }

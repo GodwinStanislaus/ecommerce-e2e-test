@@ -149,7 +149,7 @@ test.describe('Sales invoices', () => {
     await sip.gotoView(inv.id);
     await sip.cancelButton.click();
     await expect(sip.confirmDialog).toBeVisible();
-    await sip.confirmDialog.getByRole('button').filter({ hasNotText: 'Cancel Invoice' }).last().click();
+    await sip.confirmDialog.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(sip.confirmDialog).toHaveCount(0);
     const saved = await api.get(`/sales-invoice/${inv.id}`);
     expect(saved.invoiceStatus).not.toBe('CANCELLED');

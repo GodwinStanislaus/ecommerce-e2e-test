@@ -75,6 +75,6 @@ test.describe('Purchase payments list', () => {
     await pp.rowContaining(supplier.name).getByTitle('View payment').click();
 
     await expect(page).toHaveURL(new RegExp(`/purchase-payments/${payment.id}/view`));
-    await expect(pp.viewHeading).toHaveText(payment.paymentNumber);
+    await expect(pp.viewHeading).toContainText(payment.paymentNumber);
   });
 });
