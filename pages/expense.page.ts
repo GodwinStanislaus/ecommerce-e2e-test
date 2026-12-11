@@ -147,6 +147,7 @@ export class ExpensePage extends AppPage {
   async rowCells(text: string | RegExp): Promise<string[]> {
     const row = this.rowContaining(text);
     await expect(row).toHaveCount(1);
+    await expect(row.locator('td').first()).toBeVisible();
     return (await row.locator('td').allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
   }
 
