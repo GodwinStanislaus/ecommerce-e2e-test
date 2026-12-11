@@ -16,13 +16,18 @@ export interface ArrangedSalesInvoice {
   amountDue: number;
 }
 
-export async function createCustomer(api: ApiClient, name: string, mobile: string): Promise<ArrangedCustomer> {
+export async function createCustomer(
+  api: ApiClient,
+  name: string,
+  mobile: string,
+  state = '33',
+): Promise<ArrangedCustomer> {
   const address = (addressType: string) => ({
     addressType,
     addressLine1: 'E2E Street',
-    city: 'Chennai',
-    state: '33',
-    pincode: '600001',
+    city: state === '33' ? 'Chennai' : 'Mumbai',
+    state,
+    pincode: state === '33' ? '600001' : '400001',
   });
   const groups = await api.get('/freight/business-groups');
   const list = Array.isArray(groups) ? groups : (groups.items ?? groups.data ?? groups.groups ?? []);
@@ -140,4 +145,74 @@ export async function createReceipt(
 /** Unique 10-digit mobile number for a new customer. */
 export function uniqueMobile(): string {
   return `9${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+}
+
+export interface TripManifestInput {
+  customerId: string;
+  customerName: string;
+  invoiceId: string;
+  invoiceNumber: string;
+  totalAmount: number;
+  outstanding: number;
+}
+
+/** Creates a trip for the given invoices and marks all deliveries complete (collect_later) so Trip Receipt can settle them. */
+export async function createCompletedTrip(
+  api: ApiClient,
+  items: TripManifestInput[],
+): Promise<{ id: string; tripNumber: string; driverName: string }> {
+  const driversRes = await api.get<any>('/drivers/list', { page: 1, limit: 50 });
+  const drivers = Array.isArray(driversRes) ? driversRes : (driversRes.drivers ?? driversRes.items ?? driversRes.data ?? []);
+  const driver = drivers.find((d: any) => d.status === 'ACTIVE' || d.isActive);
+  expect(driver, 'dev DB needs an active driver').toBeTruthy();
+
+  const trucksRes = await api.get<any>('/trips/trucks/available');
+  const trucks = Array.isArray(trucksRes) ? trucksRes : (trucksRes.trucks ?? trucksRes.items ?? trucksRes.data ?? []);
+  const truck = trucks.find((t: any) => t.status === 'AVAILABLE') ?? trucks[0];
+  expect(truck, 'dev DB needs an available truck').toBeTruthy();
+
+  const byCustomer = new Map<string, TripManifestInput[]>();
+  for (const item of items) {
+    const list = byCustomer.get(item.customerId) ?? [];
+    list.push(item);
+    byCustomer.set(item.customerId, list);
+  }
+
+  const today = isoDate();
+  const customers = Array.from(byCustomer.entries()).map(([customerId, invs]) => ({
+    customerId,
+    customerName: invs[0]!.customerName,
+    overallOutstanding: invs.reduce((sum, inv) => sum + inv.outstanding, 0),
+    oldOutstandingAmount: 0,
+    invoices: invs.map((inv) => ({
+      invoiceId: inv.invoiceId,
+      invoiceNumber: inv.invoiceNumber,
+      invoiceDate: today,
+      totalAmount: inv.totalAmount,
+      outstanding: inv.outstanding,
+    })),
+  }));
+
+  const trip = await api.post<any>('/trips', {
+    driverId: driver.id,
+    driverName: driver.name,
+    truckId: truck.id,
+    vehicleNumber: truck.vehicleNumber,
+    tripDate: today,
+    customers,
+  });
+
+  await api.post('/trips/complete', {
+    tripId: trip.id,
+    deliveryData: items.map((inv) => ({
+      invoiceId: inv.invoiceId,
+      customerId: inv.customerId,
+      isDelivered: true,
+      cashAmount: 0,
+      chequeAmount: 0,
+      onlineAmount: 0,
+    })),
+  });
+
+  return { id: trip.id, tripNumber: trip.tripNumber, driverName: driver.name };
 }
