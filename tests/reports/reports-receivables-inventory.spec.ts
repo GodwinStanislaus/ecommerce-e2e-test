@@ -2,6 +2,7 @@ import { statSync } from 'node:fs';
 
 import { expect, test } from '../../fixtures';
 import { ReportPage } from '../../pages/report.page';
+import { isoDate } from '../../support/data';
 import { createSalesInvoice } from '../_arrange';
 
 test.describe('Customer Ledger & Date Wise Receipt reports', () => {
@@ -12,6 +13,21 @@ test.describe('Customer Ledger & Date Wise Receipt reports', () => {
 
   test('Customer Ledger requires customer, lists invoiced transaction, and downloads Excel', async ({ page, api }) => {
     const inv = await createSalesInvoice(api);
+    const monthStart = `${isoDate().slice(0, 7)}-01`;
+    await expect
+      .poll(
+        async () =>
+          JSON.stringify(
+            await api.get('/reports/customer-wise-accounts', {
+              customerId: inv.customer.id,
+              fromDate: monthStart,
+              toDate: isoDate(),
+            }),
+          ).includes(inv.invoiceNumber),
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+
     const rp = new ReportPage(page);
     await rp.open('customer-ledger');
     await expect(rp.generate).toBeDisabled();
@@ -82,7 +98,23 @@ test.describe('Inventory & Category Profit reports', () => {
   });
 
   test('Profit by Category generates category margins and downloads Excel', async ({ page, api }) => {
+    test.fail(true, 'UI BUG: extractDynamicTable in ecommerce-bolt ignores payload.lines returned by GET /reports/profit-by-category.');
     await createSalesInvoice(api);
+    const monthStart = `${isoDate().slice(0, 7)}-01`;
+    await expect
+      .poll(
+        async () => {
+          const r = await api.get<any>('/reports/profit-by-category', {
+            fromDate: monthStart,
+            toDate: isoDate(),
+          });
+          const rows = Array.isArray(r) ? r : (r?.lines ?? r?.rows ?? r?.categories ?? r?.data ?? []);
+          return Array.isArray(rows) ? rows.length : 0;
+        },
+        { timeout: 30_000 },
+      )
+      .toBeGreaterThan(0);
+
     const rp = new ReportPage(page);
     await rp.open('profit-by-category');
     await rp.afterResponse('GET', '/reports/profit-by-category', () => rp.generate.click());

@@ -1,5 +1,5 @@
 import { expect, test } from '../../fixtures';
-import { isoDate } from '../../support/data';
+import { isoDate, money } from '../../support/data';
 
 import { createCustomer, createReceipt, createSalesInvoice, uniqueMobile } from './arrange';
 
@@ -25,6 +25,14 @@ test.describe('Cheque return: bank charge on a RECEIVED cheque', () => {
     };
     const cheque = await find();
     expect(cheque).toMatchObject({ status: 'RECEIVED' });
+
+    // Receipts post to the ledger asynchronously; wait until the customer's balance reflects the payment.
+    await expect
+      .poll(
+        async () => money(Number((await api.get(`/customer-ledger/customer/${customer.id}/balance`)).balance)),
+        { timeout: 30_000 },
+      )
+      .toBe(money(invoice.grandTotal - 500));
 
     await test.step('bank charge > 0 is rejected and the cheque stays RECEIVED', async () => {
       const res = await api.raw().patch(`/cheque-instruments/${cheque.id}/return`, {

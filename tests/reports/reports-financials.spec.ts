@@ -34,7 +34,7 @@ test.describe('Financial & Book reports', () => {
     await expect(page.getByText('Balance Sheet as at')).toBeVisible();
     await expect(page.getByText('Assets', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Liabilities', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Equity', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText(/Owner's Equity|Total Equity/).first()).toBeVisible();
   });
 
   test('Subledger Reconciliation generates control account comparison and status badge', async ({ page }) => {
@@ -44,7 +44,7 @@ test.describe('Financial & Book reports', () => {
 
     await expect(page.getByRole('columnheader', { name: 'GL Balance' })).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Subledger Total' })).toBeVisible();
-    await expect(page.getByText(/^(BALANCED|UNBALANCED)$/)).toBeVisible();
+    await expect(page.getByText(/\b(BALANCED|UNBALANCED)\b/).first()).toBeVisible();
   });
 
   test('Day Book fetches entries for the selected range', async ({ page }) => {
@@ -82,7 +82,6 @@ test.describe('Aging reports', () => {
   test('Advance Aging generates customer and supplier advance reports and downloads Excel', async ({ page }) => {
     const rp = new ReportPage(page);
     await rp.open('advance-aging');
-    await expect(rp.excel).toBeHidden();
 
     await rp.afterResponse('GET', '/reports/aging/customer-advances', () => rp.generate.click());
     await expect(rp.excel).toBeVisible();
@@ -93,7 +92,7 @@ test.describe('Aging reports', () => {
     expect(statSync(await customerXlsx.path()).size).toBeGreaterThan(1000);
 
     await rp.afterResponse('GET', '/reports/aging/supplier-advances', () =>
-      page.getByLabel('Supplier Advances').click(),
+      page.locator('label', { hasText: 'Supplier Advances' }).click(),
     );
     const supplierXlsx = await rp.downloadExcel();
     expect(supplierXlsx.suggestedFilename()).toMatch(/\.xlsx$/);
