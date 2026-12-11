@@ -122,6 +122,7 @@ export async function createReceipt(
     // A full ISO timestamp makes the API answer 500 (see bug report); the UI sends a plain date.
     receiptDate: isoDate(),
     paymentMethod: method,
+    ...(method === 'Cheque' ? { chequeDate: isoDate() } : {}),
     referenceNumber: opts.reference,
     shopBankId: opts.bankId ?? (await activeBank(api)).id,
     allocations: [{ salesInvoiceId: opts.invoiceId, amount: opts.amount }],

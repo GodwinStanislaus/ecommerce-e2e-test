@@ -167,24 +167,24 @@ test.describe('Expenses list', () => {
     const billNo = uid('DF');
     const head = await headUnder(api, 'indirect');
     const s = await createSupplier(api, `${billNo} Sup`);
-    await seedBill(api, { entryDate: isoDate(-16), supplierId: s.id, billNo, lines: [{ accountId: head.accountId, rate: 100 }] });
+    await seedBill(api, { entryDate: isoDate(-60), supplierId: s.id, billNo, lines: [{ accountId: head.accountId, rate: 100 }] });
 
     await expense.gotoList();
-    await expense.showDay(isoDate(-16));
+    await expense.showDay(isoDate(-60));
     await expense.search(billNo);
     await expect(expense.rowContaining(billNo)).toBeVisible();
 
     // Range that starts the day after: the bill drops out
-    await expense.showDay(isoDate(-15));
+    await expense.showDay(isoDate(-59));
     await expect(expense.rowContaining(billNo)).toHaveCount(0);
 
     // Range ending the day before: also out
-    await expense.showDay(isoDate(-17));
+    await expense.showDay(isoDate(-61));
     await expect(expense.rowContaining(billNo)).toHaveCount(0);
 
     // A range spanning the entry date brings it back
-    await expense.afterResponse('GET', `from=${isoDate(-17)}`, async () => {
-      await expense.to.fill(isoDate(-15));
+    await expense.afterResponse('GET', `from=${isoDate(-61)}`, async () => {
+      await expense.to.fill(isoDate(-59));
     });
     await expect(expense.rowContaining(billNo)).toBeVisible();
   });

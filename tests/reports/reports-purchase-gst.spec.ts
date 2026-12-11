@@ -64,7 +64,7 @@ test.describe('GST & Admin reports', () => {
     await expect(rp.json).toBeHidden();
 
     await rp.afterResponse('GET', '/reports/gstr1', () => rp.generate.click());
-    await expect(page.getByText('Taxable Value')).toBeVisible();
+    await expect(page.getByText('Taxable Value').first()).toBeVisible();
     await expect(rp.excel).toBeVisible();
     await expect(rp.json).toBeVisible();
     await expect(rp.print).toBeVisible();
