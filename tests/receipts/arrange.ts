@@ -216,3 +216,51 @@ export async function createCompletedTrip(
 
   return { id: trip.id, tripNumber: trip.tripNumber, driverName: driver.name };
 }
+
+export interface ArrangedDebitNote {
+  id: string;
+  noteNumber: string;
+  grandTotal: number;
+}
+
+/** A standalone (no parent invoice) sales debit note for an extra charge, approved so it becomes payable. */
+export async function createApprovedSalesDebitNote(
+  api: ApiClient,
+  customer: ArrangedCustomer,
+  description: string,
+  unitPrice = 1000,
+): Promise<ArrangedDebitNote> {
+  const products = await api.get('/product/list', { page: 1, limit: 50 });
+  const product = products.products.find((x: any) => x.isActive);
+  if (!product) {
+    throw new Error('No active product to hang the debit note charge on');
+  }
+  const created = await api.post('/credit-debit-notes/debit', {
+    noteType: 'DEBIT_NOTE',
+    noteContext: 'sales',
+    customerId: customer.id,
+    noteDate: isoDate(),
+    reason: 'Additional Freight Charges',
+    description,
+    items: [
+      {
+        productId: product.id,
+        chargeDescription: description,
+        originalQuantity: 1,
+        adjustedQuantity: 1,
+        unitPrice,
+        gstRate: 18,
+        hsnCode: product.hsnCode ?? '9965',
+      },
+    ],
+  });
+  await api.patch(`/credit-debit-notes/${created.id}/approve`, {});
+  const note = await api.get(`/credit-debit-notes/${created.id}`);
+  return { id: note.id, noteNumber: note.noteNumber, grandTotal: Number(note.grandTotal ?? note.totalAmount) };
+}
+
+/** The debit note's row in the customer's pending list (GET /sales-invoice/pending/:customerId). */
+export async function pendingItem(api: ApiClient, customerId: string, id: string) {
+  const res = await api.get(`/sales-invoice/pending/${customerId}`);
+  return (res.pendingInvoices ?? []).find((p: any) => p.id === id);
+}
