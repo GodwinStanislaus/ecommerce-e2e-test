@@ -2,6 +2,9 @@ import { expect, test } from '../../fixtures';
 import { createCustomer, createSalesInvoice, uniqueMobile, waitForInvoicePosted, createApprovedSalesDebitNote } from '../receipts/arrange';
 import { createOpenSalesCreditNote, createSupplierWithBillAndNote, inr, ledgerBalance } from './arrange';
 
+// Arranging posts to the ledger asynchronously, which can take longer than the default timeout.
+test.setTimeout(150_000);
+
 /** The footer figure of the Open Items table ("We owe supplier ₹944.00"). */
 async function footerAmount(footer: import('@playwright/test').Locator): Promise<number> {
   const text = (await footer.textContent()) ?? '';
@@ -14,7 +17,7 @@ test.describe('Open Items tab: net balance matches the ledger', () => {
     const { supplier, bill, note } = await createSupplierWithBillAndNote(api, uid);
 
     await page.goto(`/suppliers/${supplier.id}`);
-    await page.getByRole('button', { name: 'Open Items' }).click();
+    await page.getByRole('tab', { name: 'Open Items' }).click();
 
     const billRow = page.getByRole('row').filter({ hasText: bill.invoiceNumber });
     const noteRow = page.getByRole('row').filter({ hasText: note.noteNumber });
@@ -38,7 +41,7 @@ test.describe('Open Items tab: net balance matches the ledger', () => {
     const debit = await createApprovedSalesDebitNote(api, customer, uid('sdn'));
 
     await page.goto(`/customers/${customer.id}`);
-    await page.getByRole('button', { name: 'Open Items' }).click();
+    await page.getByRole('tab', { name: 'Open Items' }).click();
 
     await expect(page.getByRole('row').filter({ hasText: invoice.invoiceNumber })).toContainText('Invoice');
     await expect(page.getByRole('row').filter({ hasText: debit.noteNumber })).toContainText('Debit note');
@@ -52,7 +55,7 @@ test.describe('Open Items tab: net balance matches the ledger', () => {
     const { customer, note } = await createOpenSalesCreditNote(api, uid);
 
     await page.goto(`/customers/${customer.id}`);
-    await page.getByRole('button', { name: 'Open Items' }).click();
+    await page.getByRole('tab', { name: 'Open Items' }).click();
 
     const noteRow = page.getByRole('row').filter({ hasText: note.noteNumber });
     await expect(noteRow).toContainText('Credit note');

@@ -74,6 +74,8 @@ export async function createApprovedPurchaseDebitNote(
         adjustedQuantity: 1,
         unitPrice: opts.unitPrice ?? 200,
         gstRate: 18,
+        // Without a line type the API treats the line as goods sent back and takes them out of shared stock.
+        lineType: 'PRICE_CORRECTION',
         hsnCode: product.hsnCode ?? '9965',
       },
     ],

@@ -2,6 +2,9 @@ import { expect, test } from '../../fixtures';
 import { PurchasePaymentPage } from '../../pages/purchase-payment.page';
 import { createSupplierWithBillAndNote, inr } from '../credit-debit-notes/arrange';
 
+// The bill has to reach the supplier ledger first, which can take longer than the default timeout.
+test.setTimeout(150_000);
+
 test.describe('Supplier payment screen: open purchase debit notes as credits', () => {
   test('lists a debit note with no bill above the bills, with the net of credits once a bill is selected', async ({ page, api, uid }) => {
     const { supplier, bill, note } = await createSupplierWithBillAndNote(api, uid);

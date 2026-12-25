@@ -11,6 +11,9 @@ import {
   type ArrangedNote,
 } from './arrange';
 
+// Arranging a paid invoice with a credit note takes several API calls and polls, more than the default timeout.
+test.setTimeout(150_000);
+
 interface Kind {
   title: string;
   /** Heading of the refund form: who pays whom. */
@@ -174,7 +177,7 @@ for (const kind of kinds) {
       await cdn.cancelNote.click();
       const res = await cdn.afterResponse('PATCH', `/credit-debit-notes/${note.id}/cancel`, () => cdn.confirmCancel.click());
       expect(res.status()).toBe(400);
-      await expect(page.getByRole('alert').filter({ hasText: 'This note has an active refund. Cancel the refund first.' })).toBeVisible();
+      await expect(page.getByRole('alert').filter({ hasText: 'This note has an active refund. Cancel the refund first' })).toBeVisible();
 
       const saved = await api.get(`/credit-debit-notes/${note.id}`);
       expect(saved.status).toBe('APPROVED');
@@ -192,16 +195,16 @@ test.describe('Note list: purchase debit notes', () => {
     await cdn.afterResponse('GET', '/credit-debit-notes/list', () => cdn.search.fill(note.noteNumber));
     const row = cdn.rowByNote(note.noteNumber);
     await expect(row).toBeVisible();
-    await expect(row).toContainText('Unused');
-    await expect(row).toContainText(`₹${inr(note.open)}`);
+    const balance = cdn.balanceCell(note.noteNumber);
+    await expect(balance).toContainText('Unused');
+    await expect(balance).toContainText(`₹${inr(note.open)}`);
 
     // Once the whole credit is refunded the badge changes and the open amount disappears.
     await refundNote(api, note.id, note.open);
     await cdn.afterResponse('GET', '/credit-debit-notes/list', () => page.reload());
     await cdn.afterResponse('GET', '/credit-debit-notes/list', () => cdn.search.fill(note.noteNumber));
-    const after = cdn.rowByNote(note.noteNumber);
-    await expect(after).toBeVisible();
-    await expect(after).not.toContainText('Unused');
-    await expect(after).not.toContainText(`₹${inr(note.open)}`);
+    await expect(row).toBeVisible();
+    await expect(balance).not.toContainText('Unused');
+    await expect(balance).not.toContainText(`₹${inr(note.open)}`);
   });
 });
