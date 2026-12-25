@@ -67,6 +67,11 @@ export class CreditDebitNotePage extends AppPage {
     return this.rowContaining(noteNumber);
   }
 
+  /** The Balance cell of a note's row (usage badge and open amount); the Amount cell before it shows the total. */
+  balanceCell(noteNumber: string): Locator {
+    return this.rowByNote(noteNumber).getByRole('cell').nth(6);
+  }
+
   /** Picks an invoice from the typeahead by its (unique) invoice number. */
   async pickInvoice(invoiceNumber: string): Promise<void> {
     await this.invoiceSearch.fill(invoiceNumber);
