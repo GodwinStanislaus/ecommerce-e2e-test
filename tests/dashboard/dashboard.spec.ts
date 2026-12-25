@@ -27,4 +27,11 @@ test.describe('Dashboard', () => {
     await page.getByRole('link', { name: /Classic/i }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
   });
+
+  test('sidebar Dashboard link opens /dashboard instead of redirecting to /sales-orders', async ({ app, page }) => {
+    await app.goto('/sales-orders');
+    await page.getByRole('link', { name: /^Dashboard$/i }).first().click();
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page.locator('.greeting-title')).toBeVisible();
+  });
 });

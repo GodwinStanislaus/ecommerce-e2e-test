@@ -1,9 +1,10 @@
 import { test, expect } from '../../fixtures';
 import type { ApiClient } from '../../support/api-client';
+import { isoDate } from '../../support/data';
 import { SalesOrderPage } from '../../pages/sales-order.page';
 
 interface Arranged {
-  customer: { id: string; name: string; shippingAddressId: string };
+  customer: { id: string; name: string; shippingAddressId: string; shippingAddressCity: string };
   product: { id: string; name: string };
 }
 
@@ -11,7 +12,10 @@ interface Arranged {
 async function arrangeMasterData(api: ApiClient): Promise<Arranged> {
   const { customers } = await api.get('/customer/list', { page: 1, pageSize: 50 });
   const customer = customers.find(
-    (c: any) => c.isActive && !c.isBlocked && c.addresses.some((a: any) => a.addressType === 'shipping'),
+    (c: any) =>
+      c.isActive &&
+      !c.isBlocked &&
+      c.addresses.some((a: any) => a.addressType === 'shipping' && (a.city || a.addressLine1)),
   );
   expect(customer, 'dev DB needs an active customer with a shipping address').toBeTruthy();
 
@@ -19,22 +23,25 @@ async function arrangeMasterData(api: ApiClient): Promise<Arranged> {
   const stock = inventory.find((i: any) => i.product.isActive && i.stockQuantity - i.reservedQuantity >= 100);
   expect(stock, 'dev DB needs a product with >= 100 free stock').toBeTruthy();
 
+  const shippingAddr = customer.addresses.find((a: any) => a.addressType === 'shipping');
   return {
     customer: {
       id: customer.id,
       name: customer.name,
-      shippingAddressId: customer.addresses.find((a: any) => a.addressType === 'shipping').id,
+      shippingAddressId: shippingAddr.id,
+      shippingAddressCity: shippingAddr.city || shippingAddr.addressLine1,
     },
     product: { id: stock.productId, name: stock.product.name },
   };
 }
 
-async function createDraftViaApi(api: ApiClient, data: Arranged, notes: string) {
+async function createDraftViaApi(api: ApiClient, data: Arranged, notes: string, extra: Record<string, unknown> = {}) {
   return api.post('/order', {
     customerId: data.customer.id,
     shippingAddressId: data.customer.shippingAddressId,
     notes,
     orderItems: [{ productId: data.product.id, quantity: 1 }],
+    ...extra,
   });
 }
 
@@ -69,6 +76,29 @@ test.describe('Sales order: create and confirm', () => {
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(data.customer.name);
     await expect(row).toContainText(/pending/i);
+    await expect(row).toContainText(data.customer.shippingAddressCity);
+  });
+
+  test('confirming an order with today delivery date does not warn about future date and sets dueDate >= invoiceDate', async ({
+    api,
+    uid,
+  }) => {
+    const today = isoDate(0);
+    const order = await createDraftViaApi(api, data, uid('TODAY'), { deliveryDate: today });
+
+    await so.gotoOrder(order.id);
+    await so.confirmFromView();
+    await expect(so.page).toHaveURL(/\/sales-orders$/);
+
+    const after = await api.get(`/order/${order.id}`);
+    expect(after.status).toBe('INVOICED');
+    const invoiceId = after.invoiceId ?? after.salesInvoiceId ?? after.invoice?.id;
+    if (invoiceId) {
+      const inv = await api.get(`/sales-invoice/${invoiceId}`);
+      const invDay = String(inv.invoiceDate).slice(0, 10);
+      const dueDay = String(inv.dueDate).slice(0, 10);
+      expect(dueDay >= invDay, `Expected dueDate (${dueDay}) >= invoiceDate (${invDay})`).toBe(true);
+    }
   });
 
   test('confirms a pending order from its detail page', async ({ api, uid }) => {

@@ -80,7 +80,6 @@ test.describe('Receipts list', () => {
   });
 
   test('the row shows the settled invoice number and what is still due', async ({ page, api, uid }) => {
-    test.fail(true, 'BUG: GET /receipt/list omits invoiceNumber and amountDue, so the Invoice # and Due columns render empty');
     const customer = await createCustomer(api, uid('E2E Cust'), uniqueMobile());
     const invoice = await createSalesInvoice(api, customer);
     const receipt = await createReceipt(api, { customerId: customer.id, invoiceId: invoice.id, amount: 500 });

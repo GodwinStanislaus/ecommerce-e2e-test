@@ -32,4 +32,33 @@ test.describe('Catalogue: Products, Categories, Sub-Categories & Promotions', ()
     await expect(page).toHaveURL(/\/promotions\/new$/);
     await expect(page.locator('form')).toBeVisible();
   });
+
+  test('add product form uses GST dropdown and validates positive net rate and weight', async ({ app, page }) => {
+    await app.goto('/products/new');
+
+    const gstSelect = page.locator('select#gstRatePercentage');
+    await expect(gstSelect).toBeVisible();
+    const optionTexts = await gstSelect.locator('option').allInnerTexts();
+    expect(optionTexts).toEqual(expect.arrayContaining(['0% (Exempt)', '5%', '12%', '18%', '28%']));
+
+    let posted = false;
+    page.on('request', (r) => {
+      if (r.method() === 'POST' && /\/product$/.test(r.url())) {
+        posted = true;
+      }
+    });
+
+    const netRateInput = page.locator('#netRate');
+    await netRateInput.fill('-10');
+    await netRateInput.blur();
+    await expect(page.getByText('Must be greater than 0')).toBeVisible();
+
+    const weightInput = page.locator('#weightKg');
+    await weightInput.fill('0');
+    await weightInput.blur();
+
+    await app.button(/Save|Create Product/i).click();
+    await expect(page).toHaveURL(/\/products\/new$/);
+    expect(posted).toBe(false);
+  });
 });

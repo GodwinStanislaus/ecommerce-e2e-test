@@ -1,7 +1,7 @@
 import { test, expect } from '../../fixtures';
 import { PurchaseOrderPage } from '../../pages/purchase-order.page';
 import type { ApiClient } from '../../support/api-client';
-import { isoDate, isTamilNadu } from '../../support/data';
+import { money, isoDate, isTamilNadu, parseMoney } from '../../support/data';
 
 interface Supplier {
   id: string;
@@ -12,6 +12,7 @@ interface Product {
   id: string;
   name: string;
   purchaseRate: number;
+  saleRate?: number;
   gstRatePercentage: number;
 }
 
@@ -21,8 +22,10 @@ async function masterData(api: ApiClient): Promise<{ supplier: Supplier; product
   const supplier = suppliers.suppliers.find((s) => isTamilNadu(s.stateCode) && /^[A-Za-z0-9 ]+$/.test(s.name));
   expect(supplier, 'a TN supplier with a plain alphanumeric name exists').toBeTruthy();
   const products = await api.get<{ products: Product[] }>('/product/list', { page: 1, pageSize: 20, isActive: true });
-  const product = products.products.find((p) => p.purchaseRate > 0 && /^[A-Za-z0-9 ]+$/.test(p.name));
-  expect(product, 'an active product with a plain alphanumeric name exists').toBeTruthy();
+  const product = products.products.find(
+    (p) => p.purchaseRate > 0 && (p.saleRate ?? 0) > 0 && p.gstRatePercentage > 0 && /^[A-Za-z0-9 ]+$/.test(p.name),
+  );
+  expect(product, 'an active product with a plain alphanumeric name, saleRate, and GST exists').toBeTruthy();
   return { supplier: supplier!, product: product! };
 }
 
@@ -86,6 +89,25 @@ test.describe('Purchase orders', () => {
     await expect(row).toContainText(data.supplier.name);
     await expect(row).toContainText('Draft');
     await expect(row.getByRole('link').first()).toBeVisible();
+  });
+
+  test('form shows Sale Net inclusive of GST and edit route sets Edit Purchase Order title', async ({ api, uid }) => {
+    await po.gotoNew();
+    await po.pickSupplier(data.supplier.name);
+    await po.pickProduct(data.product.name);
+    await po.quantity().fill('2');
+    await po.supplierInvoice.fill(uid('PO-NET'));
+
+    const expectedSaleNet = money(Number(data.product.saleRate) * (1 + Number(data.product.gstRatePercentage) / 100));
+    const formRow = po.page.locator('tbody tr').first();
+    const saleNetCell = formRow.locator('td').nth(6);
+    expect(parseMoney(await saleNetCell.innerText())).toBeCloseTo(expectedSaleNet, 1);
+
+    const id = await po.saveAndGetId();
+    const saved = await api.get(`/purchase-orders/${id}`);
+
+    await po.gotoEdit(id);
+    await expect(po.page).toHaveTitle(new RegExp(`Edit Purchase Order ${saved.purchaseOrderNumber}`));
   });
 
   test('confirms a draft: status, persistence and controls follow the UI rules', async ({ api, uid }) => {

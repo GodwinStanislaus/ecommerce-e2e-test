@@ -41,7 +41,6 @@ test.describe('Date Wise Sales report', () => {
   });
 
   test('toolbar: back, date range, customer, Generate; Excel and Print are hidden until data is loaded', async () => {
-    test.fail(istDayAheadOfUtc(), 'BUG (00:00-05:30 IST only): the report defaults To Date from the browser/UTC day instead of the IST business date.');
     await expect(rp.back).toBeVisible();
     await expect(rp.label('From Date')).toBeVisible();
     await expect(rp.label('To Date')).toBeVisible();
@@ -222,7 +221,6 @@ test.describe('Sales History by Customer report', () => {
 
 test.describe('Credit Note report', () => {
   test('lists a credit note raised today with its customer, product and amount', async ({ page, api, uid }) => {
-    test.fail(istDayAheadOfUtc(), 'BUG (00:00-05:30 IST only): the report defaults To Date from the browser/UTC day, so a note dated today (IST) is outside the range.');
     const rp = new ReportPage(page);
     const inv = await createSalesInvoice(api, 3);
     const detail = await api.get(`/sales-invoice/${inv.id}/for-note`);
